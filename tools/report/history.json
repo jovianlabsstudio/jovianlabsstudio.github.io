@@ -70,5 +70,23 @@
    "runs": 32,
    "users": 2
   }
+ },
+ "2026-11-23": {
+  "failed-public-tenders": {
+   "runs": 36,
+   "users": 2
+  },
+  "fiber-diameter-analyzer": {
+   "runs": 31,
+   "users": 2
+  },
+  "porosity-analyzer": {
+   "runs": 31,
+   "users": 2
+  },
+  "sem-tem-particle-size": {
+   "runs": 39,
+   "users": 2
+  }
  }
 }
