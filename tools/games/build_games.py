@@ -16,10 +16,12 @@ from chrome import MAIL, SITE, esc, footer, header, hreflang_links  # noqa: E402
 
 LANGS = ("en", "fr")
 BASE = {"en": "/games/", "fr": "/fr/jeux/"}
-GAMES = ("monster-steps", "counterpoise", "equipoise")
-SHOTS = {"monster-steps": 3, "counterpoise": 4, "equipoise": 3}
-NAMES = {"monster-steps": "Monster Steps", "counterpoise": "Counterpoise", "equipoise": "Equipoise"}
+GAMES = ("sleigh-race", "monster-exit", "monster-steps", "counterpoise", "equipoise")
+SHOTS = {"sleigh-race": 3, "monster-exit": 3, "monster-steps": 3, "counterpoise": 4, "equipoise": 3}
+NAMES = {"sleigh-race": "Sleigh Race", "monster-exit": "Monster Exit", "monster-steps": "Monster Steps", "counterpoise": "Counterpoise", "equipoise": "Equipoise"}
 PLAY = {
+    "sleigh-race": [("Playgama", "https://playgama.ai/play/aeac22u25xmn4o")],
+    "monster-exit": [("Playgama", "https://playgama.ai/play/yzkues5ww64kpr"), ("itch.io", "https://jovianlabs.itch.io/monster-exit")],
     "monster-steps": [("Playgama", "https://playgama.ai/play/vky5ziuu5m3eor"), ("itch.io", "https://jovianlabs.itch.io/monster-steps")],
     "counterpoise": [("Playgama", "https://playgama.ai/play/ve3y5vovpfap7n"), ("itch.io", "https://jovianlabs.itch.io/counterpoise")],
     "equipoise": [("Playgama", "https://playgama.ai/play/phiyufgxws5ylk"), ("itch.io", "https://jovianlabs.itch.io/equipoise"), ("Y8", "https://y8.com/games/equipoise_balance_puzzle")],
@@ -27,13 +29,40 @@ PLAY = {
 
 T = {
     "en": dict(
-        title="Games · Jovian Labs", desc="Free puzzle games for the browser by Jovian Labs: Monster Steps, Counterpoise and Equipoise. Mouse or touch, no sign-in.",
-        h1="Games", lede="Calm, clever puzzle games for the browser. Free to play with a mouse or a finger, nothing to install, no sign-in.",
-        facts=["Every level tested to be solvable", "Mouse, touch or keyboard", "Plays in 11 languages"],
+        title="Games · Jovian Labs", desc="Free browser games by Jovian Labs: Sleigh Race, Monster Exit, Monster Steps, Counterpoise and Equipoise. Mouse, touch or keyboard, no sign-in.",
+        h1="Games", lede="Racing and puzzle games for the browser. Free to play with a mouse, a finger or a keyboard, nothing to install, no sign-in.",
+        facts=["Free to play, no sign-in", "Mouse, touch or keyboard", "Plays in up to 14 languages"],
         play="Play on {p}", more="About the game", how_h="How to play", feat_h="Features", shots_h="Screenshots",
         where_h="Where to play", fair="Fair by design: the pieces and puzzles never change to push you toward an ad.",
         back="All games", contact="Questions or a bug? Write to {mail}.",
         games={
+            "sleigh-race": dict(
+                k="3D racing", tag="A festive 3D downhill sleigh race: grab gifts, boost and beat three rivals to the bottom.",
+                desc="Pick your pilot and your reindeer, line up under the start arch and race three rival sleighs all the way down. "
+                     "Grab gifts to charge your boost, ride a rival's draft, thread the flag gates to keep your speed and dodge the snowballs, "
+                     "coal and ice the snow goblin leaves on the track. Three descents make up the Christmas Cup: Lantern Street at sunset, "
+                     "Ember Pass in the mountains and Midnight Lake under the northern lights.",
+                how=[("Steer", "Arrow keys or A / D on a computer; drag, or touch the left or right of the screen, on a phone."),
+                     ("Boost", "Gifts fill the boost gauge. Press Space or tap Boost to overtake."),
+                     ("Finish", "Pass between the flags, avoid the traps and finish on the podium to earn stars.")],
+                feat=["Three descents in the Christmas Cup, from a lantern-lit street to a frozen lake under the aurora",
+                      "Assisted, Sport and Expert classes: young players finish every run, experts chase gold",
+                      "Time medals, your own ghost and a Daily descent",
+                      "Five pilots and four reindeer, with a pilot and shiny runner finishes to unlock with stars"],
+                alt="Sleigh Race: reindeer sleighs racing down a snowy track under the northern lights"),
+            "monster-exit": dict(
+                k="Puzzle", tag="Clear the haunted board: tap each monster to send it running out, in the right order.",
+                desc="Mummies, werewolves, ghosts, vampires and gargoyles crowd a haunted board. Tap a monster and it runs straight ahead "
+                     "until it leaves the board, unless a tomb or another monster stands in its way. Find the right order, pick up bombs to "
+                     "blast tombs open, wait for the bats to clear the path and follow the arrow tiles that turn every monster crossing them.",
+                how=[("Look", "Each monster runs the way it faces. Its dotted path shows where it would go."),
+                     ("Tap", "Tap a monster whose path is clear to send it out. One that bumps into something costs a heart."),
+                     ("Blast", "Monsters pick up the bombs on their way: tap the bomb button, then a tomb, to open the path.")],
+                feat=["120 levels in six haunted places, from the graveyard to the manor",
+                      "New monsters, bombs, bats and arrow tiles, introduced one at a time",
+                      "A Daily challenge from level 21, the same board for everyone",
+                      "Lucky levels every 7 levels, with charms to collect"],
+                alt="Monster Exit: a haunted board crowded with monsters running out and a bomb exploding"),
             "monster-steps": dict(
                 k="Halloween puzzle", tag="A turn-based Halloween escape: every step you take, the monsters take theirs.",
                 desc="Lead a little witch to the glowing door, one tile at a time, while a mummy, a werewolf, a vampire and Anubis close in. "
@@ -75,13 +104,40 @@ T = {
                 alt="Equipoise: a golden hanging mobile with numbered gem weights in front of Jupiter"),
         }),
     "fr": dict(
-        title="Jeux · Jovian Labs", desc="Jeux de réflexion gratuits dans le navigateur, par Jovian Labs : Monster Steps, Counterpoise et Equipoise. À la souris ou au doigt, sans inscription.",
-        h1="Jeux", lede="Des jeux de réflexion calmes et malins, dans le navigateur. Gratuits, à la souris ou au doigt, rien à installer, sans inscription.",
-        facts=["Chaque niveau vérifié soluble", "Souris, doigt ou clavier", "Jouable en 11 langues"],
+        title="Jeux · Jovian Labs", desc="Jeux gratuits dans le navigateur, par Jovian Labs : Sleigh Race, Monster Exit, Monster Steps, Counterpoise et Equipoise. À la souris, au doigt ou au clavier, sans inscription.",
+        h1="Jeux", lede="Des jeux de course et de réflexion dans le navigateur. Gratuits, à la souris, au doigt ou au clavier, rien à installer, sans inscription.",
+        facts=["Gratuit, sans inscription", "Souris, doigt ou clavier", "Jouable dans jusqu'à 14 langues"],
         play="Jouer sur {p}", more="Le jeu en détail", how_h="Comment jouer", feat_h="Ce qu'il propose", shots_h="Captures",
         where_h="Où jouer", fair="Loyal par principe : les pièces et les énigmes ne changent jamais pour vous pousser vers une pub.",
         back="Tous les jeux", contact="Une question ou un bug ? Écrivez à {mail}.",
         games={
+            "sleigh-race": dict(
+                k="Course 3D", tag="Une course de traîneaux en 3D pour Noël : attrapez les cadeaux, prenez le turbo et battez trois rivaux jusqu'en bas.",
+                desc="Choisissez votre pilote et votre renne, alignez-vous sous l'arche de départ et dévalez la pente face à trois traîneaux rivaux. "
+                     "Les cadeaux chargent le turbo, l'aspiration derrière un rival fait gagner de la vitesse, les portes à fanions la gardent, "
+                     "et il faut éviter les boules de neige, le charbon et la glace que le gobelin des neiges laisse sur la piste. Trois descentes "
+                     "forment la Coupe de Noël : la Rue des Lanternes au coucher du soleil, le Col Vermeil en montagne et le Lac de Minuit sous l'aurore boréale.",
+                how=[("Diriger", "Flèches ou A / D sur ordinateur ; sur téléphone, glissez ou touchez la gauche ou la droite de l'écran."),
+                     ("Turbo", "Les cadeaux remplissent la jauge. Espace ou le bouton Turbo pour doubler."),
+                     ("Arriver", "Passez entre les fanions, évitez les pièges et montez sur le podium pour gagner des étoiles.")],
+                feat=["Trois descentes dans la Coupe de Noël, d'une rue illuminée à un lac gelé sous l'aurore",
+                      "Classes Assisté, Sport et Expert : les plus jeunes finissent chaque descente, les experts visent l'or",
+                      "Médailles de temps, votre propre fantôme et une descente du jour",
+                      "Cinq pilotes et quatre rennes, avec un pilote et des finitions brillantes à débloquer avec les étoiles"],
+                alt="Sleigh Race : des traîneaux tirés par des rennes dévalent une piste enneigée sous l'aurore boréale"),
+            "monster-exit": dict(
+                k="Puzzle", tag="Videz le plateau hanté : touchez chaque monstre pour le faire sortir, dans le bon ordre.",
+                desc="Momies, loups-garous, fantômes, vampires et gargouilles encombrent un plateau hanté. Touchez un monstre : il file tout droit "
+                     "jusqu'à sortir du plateau, sauf si une tombe ou un autre monstre lui barre la route. Trouvez le bon ordre, ramassez des bombes "
+                     "pour faire sauter les tombes, attendez que les chauves-souris libèrent le passage et suivez les dalles fléchées qui font tourner les monstres.",
+                how=[("Observer", "Chaque monstre file dans la direction où il regarde. Son trajet en pointillés montre où il irait."),
+                     ("Toucher", "Touchez un monstre dont la route est libre pour le faire sortir. S'il se cogne, vous perdez un cœur."),
+                     ("Faire sauter", "Les monstres ramassent les bombes sur leur passage : bouton bombe, puis une tombe, pour ouvrir la route.")],
+                feat=["120 niveaux dans six lieux hantés, du cimetière au manoir",
+                      "Nouveaux monstres, bombes, chauves-souris et dalles fléchées, présentés un par un",
+                      "Un défi du jour dès le niveau 21, le même plateau pour tout le monde",
+                      "Un niveau porte-bonheur tous les 7 niveaux, avec des porte-bonheur à collectionner"],
+                alt="Monster Exit : un plateau hanté rempli de monstres qui s'enfuient et une bombe qui explose"),
             "monster-steps": dict(
                 k="Puzzle d'Halloween", tag="Une évasion au tour par tour pour Halloween : à chaque pas que vous faites, les monstres font le leur.",
                 desc="Guidez une petite sorcière jusqu'à la porte lumineuse, case par case, pendant qu'une momie, un loup-garou, un vampire "
@@ -127,31 +183,33 @@ T = {
 
 
 GAME_LANGS = ["en", "fr", "de", "es", "pt", "it", "nl", "pl", "tr", "ru", "id"]
-RELEASED = {"monster-steps": "2026-10-25", "counterpoise": "2026-10-24", "equipoise": "2026-10-24"}
+LANGS_OF = {"sleigh-race": ["en", "fr"], "monster-exit": GAME_LANGS + ["ja", "ko", "zh"]}
+GENRE = {"sleigh-race": ["Racing", "Driving"]}
+RELEASED = {"sleigh-race": "2026-11-29", "monster-exit": "2026-11-16", "monster-steps": "2026-10-25", "counterpoise": "2026-10-24", "equipoise": "2026-10-24"}
 PRESS_PATH = {"en": "/games/press/", "fr": "/fr/jeux/presse/"}
 PRIVACY_PATH = {"en": "/games/privacy/", "fr": "/fr/jeux/confidentialite/"}
 PRIVACY_PUBLISHED = False   # brouillon tant que le propriétaire n'a pas validé le texte (noindex, aucun lien)
 
 PRESS = {
     "en": dict(
-        title="Press kit · Jovian Labs games", desc="Press kit for Jovian Labs games: studio facts, logos, covers, screenshots and descriptions of Monster Steps, Counterpoise and Equipoise.",
+        title="Press kit · Jovian Labs games", desc="Press kit for Jovian Labs games: studio facts, logos, covers, screenshots and descriptions of Sleigh Race, Monster Exit, Monster Steps, Counterpoise and Equipoise.",
         h1="Press kit", lede="Everything you need to write about our games: studio facts, logos, covers and screenshots. You are free to use these texts and images in articles, videos and game listings.",
         studio_h="About the studio",
-        studio="Jovian Labs is an independent studio that makes calm, honest puzzle games for the browser. Every level is checked by a solver before release, the games run on any phone or computer without installing anything, and the difficulty never changes to push players toward an ad.",
-        facts_h="Facts", facts=[("Studio", "Jovian Labs"), ("Games", "Monster Steps, Counterpoise, Equipoise"), ("Platforms", "Web browser, desktop and mobile"),
-                                ("Languages", "English, French, German, Spanish, Portuguese, Italian, Dutch, Polish, Turkish, Russian, Indonesian"),
+        studio="Jovian Labs is an independent studio that makes honest racing and puzzle games for the browser. Puzzle levels are checked by a solver before release, the games run on any phone or computer without installing anything, and the difficulty never changes to push players toward an ad.",
+        facts_h="Facts", facts=[("Studio", "Jovian Labs"), ("Games", "Sleigh Race, Monster Exit, Monster Steps, Counterpoise, Equipoise"), ("Platforms", "Web browser, desktop and mobile"),
+                                ("Languages", "Up to 14 depending on the game: English, French, German, Spanish, Portuguese, Italian, Dutch, Polish, Turkish, Russian, Indonesian, Japanese, Korean, Chinese"),
                                 ("Price", "Free to play"), ("Contact", "{mail}")],
         logos_h="Logos", logo_alt="Jovian Labs logo", logos=[("PNG 512 px", "jovian-labs-logo-512.png"), ("PNG 1024 px", "jovian-labs-logo-1024.png"), ("PNG 512 px, transparent", "jovian-labs-logo-transparent-512.png")],
         games_h="Games", released="Released", genre="Genre", cover="Cover (1280 × 720)", page="Game page",
         contact="For interviews, review questions or anything else, write to {mail}. We answer in English or French.",
         privacy="Privacy policy"),
     "fr": dict(
-        title="Kit presse · jeux Jovian Labs", desc="Kit presse des jeux Jovian Labs : informations sur le studio, logos, couvertures, captures et descriptions de Monster Steps, Counterpoise et Equipoise.",
+        title="Kit presse · jeux Jovian Labs", desc="Kit presse des jeux Jovian Labs : informations sur le studio, logos, couvertures, captures et descriptions de Sleigh Race, Monster Exit, Monster Steps, Counterpoise et Equipoise.",
         h1="Kit presse", lede="Tout ce qu'il faut pour parler de nos jeux : informations sur le studio, logos, couvertures et captures. Vous pouvez utiliser librement ces textes et ces images dans vos articles, vidéos et fiches de jeux.",
         studio_h="Le studio",
-        studio="Jovian Labs est un studio indépendant qui crée des jeux de réflexion calmes et honnêtes pour le navigateur. Chaque niveau est vérifié par un solveur avant la sortie, les jeux tournent sur n'importe quel téléphone ou ordinateur sans rien installer, et la difficulté ne change jamais pour pousser vers une pub.",
-        facts_h="En bref", facts=[("Studio", "Jovian Labs"), ("Jeux", "Monster Steps, Counterpoise, Equipoise"), ("Plateformes", "Navigateur web, ordinateur et mobile"),
-                                  ("Langues", "anglais, français, allemand, espagnol, portugais, italien, néerlandais, polonais, turc, russe, indonésien"),
+        studio="Jovian Labs est un studio indépendant qui crée des jeux de course et de réflexion honnêtes pour le navigateur. Les niveaux des puzzles sont vérifiés par un solveur avant la sortie, les jeux tournent sur n'importe quel téléphone ou ordinateur sans rien installer, et la difficulté ne change jamais pour pousser vers une pub.",
+        facts_h="En bref", facts=[("Studio", "Jovian Labs"), ("Jeux", "Sleigh Race, Monster Exit, Monster Steps, Counterpoise, Equipoise"), ("Plateformes", "Navigateur web, ordinateur et mobile"),
+                                  ("Langues", "jusqu'à 14 selon le jeu : anglais, français, allemand, espagnol, portugais, italien, néerlandais, polonais, turc, russe, indonésien, japonais, coréen, chinois"),
                                   ("Prix", "Gratuit"), ("Contact", "{mail}")],
         logos_h="Logos", logo_alt="Logo Jovian Labs", logos=[("PNG 512 px", "jovian-labs-logo-512.png"), ("PNG 1024 px", "jovian-labs-logo-1024.png"), ("PNG 512 px, fond transparent", "jovian-labs-logo-transparent-512.png")],
         games_h="Les jeux", released="Sortie", genre="Genre", cover="Couverture (1280 × 720)", page="Page du jeu",
@@ -164,7 +222,7 @@ PRIVACY = {
         title="Privacy policy · Jovian Labs games", h1="Privacy policy for our games", updated="Last updated: 26 October 2026",
         draft="DRAFT, not yet in force: to be checked by the owner before publication.",
         rows=[
-            ("Who we are", "Jovian Labs publishes the browser games Monster Steps, Counterpoise and Equipoise. For any question about this policy, write to {mail}."),
+            ("Who we are", "Jovian Labs publishes the browser games Sleigh Race, Monster Exit, Monster Steps, Counterpoise and Equipoise. For any question about this policy, write to {mail}."),
             ("No account, no personal details", "Our games never ask for your name, email address or any account. You can play everything without signing in."),
             ("Your progress", "The levels you have finished, your stars, best scores and settings (sound, music) are saved on your device, in your browser's storage, or in the save system of the platform where you play. They are not sent to us."),
             ("Gameplay statistics", "On Playgama, the games send anonymous gameplay events through Playgama's analytics service: for example a level started or finished, the length of a session or the game's frame rate. They contain no name or contact details. We only see totals, which help us make levels fairer and fix problems."),
@@ -178,7 +236,7 @@ PRIVACY = {
         title="Politique de confidentialité · jeux Jovian Labs", h1="Politique de confidentialité de nos jeux", updated="Dernière mise à jour : 26 octobre 2026",
         draft="BROUILLON, pas encore en vigueur : à valider par le propriétaire avant publication.",
         rows=[
-            ("Qui sommes-nous", "Jovian Labs publie les jeux pour navigateur Monster Steps, Counterpoise et Equipoise. Pour toute question sur cette politique, écrivez à {mail}."),
+            ("Qui sommes-nous", "Jovian Labs publie les jeux pour navigateur Sleigh Race, Monster Exit, Monster Steps, Counterpoise et Equipoise. Pour toute question sur cette politique, écrivez à {mail}."),
             ("Pas de compte, pas de données personnelles", "Nos jeux ne demandent jamais votre nom, votre adresse e-mail ni de compte. Tout se joue sans connexion."),
             ("Votre progression", "Les niveaux réussis, vos étoiles, vos records et vos réglages (son, musique) sont enregistrés sur votre appareil, dans le stockage de votre navigateur, ou dans le système de sauvegarde de la plateforme où vous jouez. Ils ne nous sont pas envoyés."),
             ("Statistiques de jeu", "Sur Playgama, les jeux envoient des événements de jeu anonymes par le service de statistiques de Playgama : par exemple un niveau commencé ou réussi, la durée d'une partie ou la fluidité du jeu. Ils ne contiennent ni nom ni coordonnées. Nous ne voyons que des totaux, qui nous aident à rendre les niveaux plus justes et à corriger les problèmes."),
@@ -266,8 +324,8 @@ def videogame_ld(lang, game):
     g = T["en"]["games"][game]
     return {"@context": "https://schema.org", "@type": "VideoGame", "name": NAMES[game], "url": f"{SITE}{page_path(lang, game)}",
             "description": T[lang]["games"][game]["tag"], "image": f"{SITE}/assets/img/games/{game}-cover.jpg",
-            "genre": ["Puzzle", g["k"]], "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "Game",
-            "playMode": "SinglePlayer", "inLanguage": GAME_LANGS, "isAccessibleForFree": True,
+            "genre": GENRE.get(game, ["Puzzle", g["k"]]), "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "Game",
+            "playMode": "SinglePlayer", "inLanguage": LANGS_OF.get(game, GAME_LANGS), "isAccessibleForFree": True,
             "author": {"@type": "Organization", "name": "Jovian Labs", "url": f"{SITE}/"},
             "publisher": {"@type": "Organization", "name": "Jovian Labs", "url": f"{SITE}/"},
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "url": PLAY[game][0][1]}}
@@ -291,7 +349,7 @@ def index(lang):
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": t["h1"],
           "itemListElement": [{"@type": "ListItem", "position": k + 1, "url": f"{SITE}{page_path(lang, g)}"} for k, g in enumerate(GAMES)]}
     write(page_path(lang), shell(lang, page_path(lang), t["title"], t["desc"], body, {l: page_path(l) for l in LANGS},
-                                 "/assets/img/games/monster-steps-cover.jpg", ld))
+                                 "/assets/img/games/sleigh-race-cover.jpg", ld))
 
 
 def game_page(lang, game):
