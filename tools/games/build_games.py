@@ -65,18 +65,18 @@ T = {
                 alt="Monster Exit: a haunted board crowded with monsters running out and a bomb exploding"),
             "monster-steps": dict(
                 k="Halloween puzzle", tag="A turn-based Halloween escape: every step you take, the monsters take theirs.",
-                desc="Lead a little witch to the glowing door, one tile at a time, while a mummy, a werewolf, a vampire and Anubis close in. "
+                desc="Lead a little witch to the glowing door, one tile at a time, while a mummy, a werewolf, a vampire and a stone gargoyle close in. "
                      "After each of your steps, every monster takes its own: red claw marks show the tiles where you would be caught, "
                      "and footprints show where each monster is about to go. Think ahead, wait at the right moment, "
                      "and lure two monsters into each other to knock them out.",
                 how=[("Step", "Tap a tile next to you, swipe or use the arrow keys. Tap yourself to wait a turn."),
-                     ("Watch", "Red claws mark the deadly tiles. The mummy and the vampire take one step, the werewolf two; Anubis charges along his line."),
+                     ("Watch", "Red claws mark the deadly tiles. The mummy and the vampire take one step, the werewolf two; the gargoyle charges along its line."),
                      ("Escape", "Reach the door. Never caught, no hint and within par: three stars.")],
-                feat=["33 levels over four haunted nights: graveyard, dark woods, castle and the tomb of Anubis",
+                feat=["33 levels over four haunted nights: graveyard, dark woods, castle and a haunted tomb",
                       "Four monsters with their own rules, introduced one at a time",
                       "Undo any step, even after being gobbled",
                       "Every level checked by a solver; par is the shortest way out"],
-                alt="Monster Steps: a little witch with a pumpkin lantern surrounded by a mummy, a werewolf, a vampire and Anubis under a full moon"),
+                alt="Monster Steps: a little witch with a pumpkin lantern surrounded by a mummy, a werewolf, a vampire and a stone gargoyle under a full moon"),
             "counterpoise": dict(
                 k="Block puzzle", tag="A block puzzle on a balancing board: fill rows and columns, but don't tip it over.",
                 desc="Drag gem blocks onto an 8×8 grid and fill a row or a column to clear it. The board rests on a golden pivot: "
@@ -141,17 +141,17 @@ T = {
             "monster-steps": dict(
                 k="Puzzle d'Halloween", tag="Une évasion au tour par tour pour Halloween : à chaque pas que vous faites, les monstres font le leur.",
                 desc="Guidez une petite sorcière jusqu'à la porte lumineuse, case par case, pendant qu'une momie, un loup-garou, un vampire "
-                     "et Anubis se rapprochent. Après chacun de vos pas, chaque monstre fait le sien : des griffes rouges montrent les cases "
+                     "et une gargouille de pierre se rapprochent. Après chacun de vos pas, chaque monstre fait le sien : des griffes rouges montrent les cases "
                      "où l'on vous attraperait, et des empreintes montrent où chaque monstre va aller. Anticipez, attendez au bon moment, "
                      "et faites se percuter deux monstres pour les assommer.",
                 how=[("Avancer", "Touchez une case voisine, glissez ou utilisez les flèches. Touchez-vous pour attendre un tour."),
-                     ("Observer", "Les griffes rouges marquent les cases mortelles. La momie et le vampire font un pas, le loup-garou deux ; Anubis fonce dans sa ligne."),
+                     ("Observer", "Les griffes rouges marquent les cases mortelles. La momie et le vampire font un pas, le loup-garou deux ; la gargouille fonce dans sa ligne."),
                      ("S'évader", "Atteignez la porte. Jamais attrapé, sans indice et dans le par : trois étoiles.")],
-                feat=["33 niveaux sur quatre nuits hantées : cimetière, bois sombre, château et tombeau d'Anubis",
+                feat=["33 niveaux sur quatre nuits hantées : cimetière, bois sombre, château et tombeau hanté",
                       "Quatre monstres aux règles différentes, présentés un par un",
                       "Annuler n'importe quel pas, même après s'être fait croquer",
                       "Chaque niveau vérifié par un solveur ; le par est le plus court chemin"],
-                alt="Monster Steps : une petite sorcière avec une lanterne citrouille, entourée d'une momie, d'un loup-garou, d'un vampire et d'Anubis sous la pleine lune"),
+                alt="Monster Steps : une petite sorcière avec une lanterne citrouille, entourée d'une momie, d'un loup-garou, d'un vampire et d'une gargouille de pierre sous la pleine lune"),
             "counterpoise": dict(
                 k="Puzzle de blocs", tag="Un puzzle de blocs sur un plateau en équilibre : remplissez lignes et colonnes sans le faire basculer.",
                 desc="Glissez des blocs « gemmes » sur une grille de 8 × 8 et remplissez une ligne ou une colonne pour l'effacer. "
