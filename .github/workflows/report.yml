@@ -34,11 +34,13 @@ jobs:
       - name: Check Search Console access only
         if: ${{ inputs.check_gsc }}
         env:
+          GSC_OAUTH_JSON: ${{ secrets.GSC_OAUTH_JSON }}
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
         run: python tools/report/gsc.py
       - name: Build and send the report
         if: ${{ !inputs.check_gsc }}
         env:
+          GSC_OAUTH_JSON: ${{ secrets.GSC_OAUTH_JSON }}
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           POLAR_TOKEN: ${{ secrets.POLAR_TOKEN }}

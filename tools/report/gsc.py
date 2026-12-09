@@ -1,7 +1,12 @@
 """Google Search Console pour le rapport du lundi : clics, impressions, pages et requêtes des 28 derniers jours.
 
 Lecture seule, avec un compte de service Google ajouté comme utilisateur (restreint) de la propriété Search Console.
-Secret GitHub : GSC_SA_JSON (le fichier JSON de la clé du compte de service, collé tel quel). Sans ce secret, rien n'est lu.
+Deux façons de s'authentifier (secrets GitHub) :
+- GSC_OAUTH_JSON : {"client_id": …, "client_secret": …, "refresh_token": …} du Gmail de la marque (propriétaire de la propriété),
+  obtenu avec l'OAuth Playground. C'est la voie retenue : depuis mai 2026, Search Console refuse d'ajouter les nouveaux
+  comptes de service (« adresse e-mail introuvable », bogue reconnu par Google).
+- GSC_SA_JSON : clé JSON d'un compte de service ajouté comme utilisateur de la propriété.
+Sans secret, rien n'est lu.
 Rien n'est imprimé dans les journaux publics : les chiffres ne vont que dans l'e-mail.
 """
 import datetime as dt
@@ -31,7 +36,13 @@ def _gsc(raw, site, days=28, today=None):
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
 
-    creds = service_account.Credentials.from_service_account_info(json.loads(raw), scopes=[SCOPE])
+    info = json.loads(raw)
+    if "refresh_token" in info:
+        from google.oauth2.credentials import Credentials
+        creds = Credentials(None, refresh_token=info["refresh_token"], client_id=info["client_id"],
+                            client_secret=info["client_secret"], token_uri="https://oauth2.googleapis.com/token", scopes=[SCOPE])
+    else:
+        creds = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
     s = AuthorizedSession(creds)
     url = f"https://searchconsole.googleapis.com/webmasters/v3/sites/{urllib.parse.quote(site, safe='')}/searchAnalytics/query"
     end = (today or dt.date.today()) - dt.timedelta(days=3)  # Search Console publie avec 2 à 3 jours de retard
@@ -62,9 +73,10 @@ def _gsc(raw, site, days=28, today=None):
 if __name__ == "__main__":
     # Diagnostic sans données : n'affiche que des codes (les journaux du dépôt sont publics).
     import os
-    raw = os.environ.get("GSC_SA_JSON")
+    raw = os.environ.get("GSC_OAUTH_JSON") or os.environ.get("GSC_SA_JSON")
     if not raw:
-        raise SystemExit("GSC_SA_JSON absent")
+        raise SystemExit("GSC_OAUTH_JSON et GSC_SA_JSON absents")
+    print("auth:", "oauth" if os.environ.get("GSC_OAUTH_JSON") else "compte de service")
     for prop in (SITE_URL, DOMAIN_PROPERTY):
         try:
             _gsc(raw, prop)

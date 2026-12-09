@@ -255,7 +255,7 @@ def main():
         wt = ([], [f"veille: {type(e).__name__}"])
     try:
         from gsc import gsc
-        gs = gsc(os.environ.get("GSC_SA_JSON"))
+        gs = gsc(os.environ.get("GSC_OAUTH_JSON") or os.environ.get("GSC_SA_JSON"))
     except Exception as e:  # noqa: BLE001 — Search Console ne doit jamais bloquer le rapport
         gs = None
         print("gsc:", type(e).__name__)
