@@ -87,7 +87,8 @@ def home(lang, stats):
 <div class="k">{esc(g['k'])}</div><h2>{esc(g['h'])}</h2><p>{esc(g['p'])}</p>
 <p><a class="btn pro" href="{route('games', lang)}">{esc(g['b1'])}</a><a class="btn ghost" href="{MS_PAGE.get(lang, MS_PAGE['en'])}">Monster Steps</a></p>
 </div><div class="media"><img src="/assets/img/home-games.jpg" width="800" height="681" alt="{esc(g['alt'])}" loading="lazy"></div>"""
-    order = [metro, ai, alerts, games] if lang in ASIA else [alerts, metro, ai, games]
+    # 9 décembre 2026 : accueil recentré sur les deux produits payants (AI Index gelé, Jeux en pied de page).
+    order = [metro, alerts] if lang in ASIA else [alerts, metro]
     sections = "".join(f'<section class="prod{" flip" if i % 2 else ""}">{s}</section>' for i, s in enumerate(order))
     if lang in ASIA:
         b1, b2 = (route("metrology", lang), t["b_alerts"]), (route("pricing", lang), t["b_metro"])

@@ -174,7 +174,7 @@ def render(ap, prev, prev_key, po, si, ac, today, week, wt=None):
     parts.append(f"<h3>3. Site et données</h3><ul>"
                  f"<li>Appels d'offres ({si['date']}) : <b>{si['relaunch']}</b> appels relancés ouverts, {si['failed']} échecs sur 30 jours. Top : {top}."
                  + (f" <b>Pays en erreur : {', '.join(si['failures'])}</b>." if si["failures"] else "") + "</li>"
-                 f"<li>Index IA ({si['ai_week']}) : {si['ai_answers']} réponses, {si['ai_errors']} erreur(s).</li>"
+                 f"<li>Index IA, gelé depuis le 9 décembre ({si['ai_week']}) : {si['ai_answers']} réponses, {si['ai_errors']} erreur(s).</li>"
                  f"<li>Pages publiées dans les sitemaps : {si['pages']}.</li>"
                  f"<li>Trafic Google : Search Console (pas encore relié au rapport).</li></ul>")
     # 4. automatisations

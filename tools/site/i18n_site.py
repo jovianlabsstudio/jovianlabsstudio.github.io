@@ -7,10 +7,10 @@ HOME = {
 "en": dict(
     title="Jovian Labs · Tender alerts, microscope image analysis and AI search data",
     desc="Weekly alerts on failed and relaunched public tenders in 16 EU countries, microscope image analysis with confidence intervals "
-         "(particle size, nanomaterial screening, porosity, fiber diameter), and the AI Recommendation Index.",
+         "(particle size, nanomaterial screening, porosity, fiber diameter).",
     h1="Data tools that find what others miss.",
     lede="Jovian Labs turns official data and microscope images into answers you can act on: which public contracts are coming back "
-         "with fewer bidders, how big the particles in an image really are, and which businesses AI assistants recommend. Every number "
+         "with fewer bidders, and how big the particles in an image really are. Every number "
          "comes with its method and, where it matters, its uncertainty.",
     b_alerts="Get tender alerts, free", b_metro="Analyse microscope images",
     facts=["{n} EU countries checked every week", "{r} open calls relaunching a failed procedure right now",
@@ -48,11 +48,10 @@ HOME = {
 "fr": dict(
     title="Jovian Labs · Alertes appels d'offres, analyse d'images de microscopie et données de recherche IA",
     desc="Alertes hebdomadaires sur les appels d'offres infructueux et relancés dans 16 pays de l'UE, analyse d'images de microscopie avec "
-         "intervalles de confiance (granulométrie, dépistage nano, porosité, diamètre de fibres) et l'index des recommandations IA.",
+         "intervalles de confiance (granulométrie, dépistage nano, porosité, diamètre de fibres).",
     h1="Des outils de données qui trouvent ce que les autres ratent.",
     lede="Jovian Labs transforme des données officielles et des images de microscopie en réponses utiles : quels marchés publics "
-         "reviennent avec moins de concurrents, quelle est la vraie taille des particules d'une image, quelles entreprises les assistants IA "
-         "recommandent. Chaque chiffre vient avec sa méthode et, quand ça compte, son incertitude.",
+         "reviennent avec moins de concurrents, et quelle est la vraie taille des particules d'une image. Chaque chiffre vient avec sa méthode et, quand ça compte, son incertitude.",
     b_alerts="Recevoir les alertes, gratuit", b_metro="Analyser des images",
     facts=["{n} pays de l'UE vérifiés chaque semaine", "{r} appels ouverts qui relancent une procédure infructueuse",
            "Méthodes validées sur des images dont on connaît la vérité", "Aucun compte à créer"],
@@ -89,10 +88,10 @@ HOME = {
 "de": dict(
     title="Jovian Labs · Ausschreibungs-Alerts, Mikroskopie-Bildanalyse und KI-Suchdaten",
     desc="Wöchentliche Alerts zu aufgehobenen und neu ausgeschriebenen öffentlichen Vergaben in 16 EU-Ländern, Mikroskopie-Bildanalyse mit "
-         "Konfidenzintervallen (Partikelgröße, Nanomaterial-Screening, Porosität, Faserdurchmesser) und der KI-Empfehlungsindex.",
+         "Konfidenzintervallen (Partikelgröße, Nanomaterial-Screening, Porosität, Faserdurchmesser).",
     h1="Datenwerkzeuge, die finden, was andere übersehen.",
     lede="Jovian Labs macht aus amtlichen Daten und Mikroskopbildern Antworten, mit denen Sie arbeiten können: welche öffentlichen Aufträge "
-         "mit weniger Bietern zurückkommen, wie groß die Partikel in einem Bild wirklich sind und welche Unternehmen KI-Assistenten empfehlen. "
+         "mit weniger Bietern zurückkommen, und wie groß die Partikel in einem Bild wirklich sind. "
          "Jede Zahl kommt mit ihrer Methode und, wo es zählt, mit ihrer Unsicherheit.",
     b_alerts="Ausschreibungs-Alerts, kostenlos", b_metro="Mikroskopbilder analysieren",
     facts=["{n} EU-Länder, jede Woche geprüft", "{r} offene Ausschreibungen nach einem gescheiterten Verfahren",
@@ -130,10 +129,10 @@ HOME = {
 "es": dict(
     title="Jovian Labs · Alertas de licitaciones, análisis de imágenes de microscopía y datos de búsqueda con IA",
     desc="Alertas semanales sobre licitaciones públicas desiertas y relanzadas en 16 países de la UE, análisis de imágenes de microscopía con "
-         "intervalos de confianza (tamaño de partícula, cribado de nanomateriales, porosidad, diámetro de fibra) y el índice de recomendaciones IA.",
+         "intervalos de confianza (tamaño de partícula, cribado de nanomateriales, porosidad, diámetro de fibra).",
     h1="Herramientas de datos que encuentran lo que otros pasan por alto.",
     lede="Jovian Labs convierte datos oficiales e imágenes de microscopio en respuestas útiles: qué contratos públicos vuelven a licitarse con "
-         "menos competidores, qué tamaño tienen realmente las partículas de una imagen y qué empresas recomiendan los asistentes de IA. "
+         "menos competidores y qué tamaño tienen realmente las partículas de una imagen. "
          "Cada cifra llega con su método y, cuando importa, con su incertidumbre.",
     b_alerts="Recibir alertas gratis", b_metro="Analizar imágenes de microscopio",
     facts=["{n} países de la UE revisados cada semana", "{r} licitaciones abiertas que relanzan un procedimiento fallido",
@@ -171,10 +170,10 @@ HOME = {
 "it": dict(
     title="Jovian Labs · Avvisi sulle gare, analisi di immagini al microscopio e dati sulla ricerca con IA",
     desc="Avvisi settimanali sulle gare d'appalto deserte e ripubblicate in 16 paesi UE, analisi di immagini al microscopio con intervalli di "
-         "confidenza (dimensione delle particelle, screening dei nanomateriali, porosità, diametro delle fibre) e l'indice delle raccomandazioni IA.",
+         "confidenza (dimensione delle particelle, screening dei nanomateriali, porosità, diametro delle fibre).",
     h1="Strumenti di dati che trovano ciò che gli altri non vedono.",
     lede="Jovian Labs trasforma dati ufficiali e immagini al microscopio in risposte concrete: quali appalti pubblici tornano in gara con meno "
-         "concorrenti, quanto sono davvero grandi le particelle di un'immagine e quali aziende raccomandano gli assistenti IA. Ogni numero "
+         "concorrenti e quanto sono davvero grandi le particelle di un'immagine. Ogni numero "
          "arriva con il suo metodo e, quando conta, con la sua incertezza.",
     b_alerts="Ricevi gli avvisi, gratis", b_metro="Analizza immagini al microscopio",
     facts=["{n} paesi UE controllati ogni settimana", "{r} gare aperte che ripropongono una procedura fallita",
@@ -211,11 +210,10 @@ HOME = {
     all_prices="Tutti i prezzi"),
 "ja": dict(
     title="Jovian Labs · 顕微鏡画像解析、EU 入札アラート、AI 検索データ",
-    desc="SEM/TEM 画像の粒子径・ナノ材料スクリーニング、断面ポロシティ、繊維径を 95% 信頼区間つきで解析。EU 16 か国の不調・再公告入札アラート、"
-         "AI 推薦インデックスも提供します。",
+    desc="SEM/TEM 画像の粒子径・ナノ材料スクリーニング、断面ポロシティ、繊維径を 95% 信頼区間つきで解析。EU 16 か国の不調・再公告入札アラートも提供します。",
     h1="見落とされがちな答えを、確かな数字に。",
     lede="Jovian Labs は、顕微鏡画像と公的データを使える答えに変えます。画像の中の粒子は本当はどの大きさか、どの公共調達が競争の少ない状態で"
-         "再公告されるか、AI アシスタントはどの企業を推薦するか。すべての数値に手法を、必要な場合は不確かさを添えます。",
+         "再公告されるか。すべての数値に手法を、必要な場合は不確かさを添えます。",
     b_alerts="顕微鏡画像を解析する", b_metro="料金を見る",
     facts=["真値が既知の画像で手法を検証", "1 画像 1 ドル、デモは無料", "インストール不要、アカウント登録不要", "EU {n} か国の入札を毎週確認"],
     a_k="公共調達 · EU {n} か国", a_h="EU 入札「セカンドチャンス」アラート",
@@ -248,10 +246,10 @@ HOME = {
     all_prices="すべての料金"),
 "zh": dict(
     title="Jovian Labs · 显微图像分析、欧盟招标提醒与 AI 搜索数据",
-    desc="SEM/TEM 图像的粒径与纳米材料筛查、截面孔隙率、纤维直径分析，均附 95% 置信区间。另提供欧盟 16 国流标与重新招标提醒，以及 AI 推荐指数。",
+    desc="SEM/TEM 图像的粒径与纳米材料筛查、截面孔隙率、纤维直径分析，均附 95% 置信区间。另提供欧盟 16 国流标与重新招标提醒。",
     h1="把容易被忽略的信息，变成可靠的数字。",
-    lede="Jovian Labs 将显微图像和公开数据转化为可直接使用的答案：图像中的颗粒到底有多大，哪些公共采购在竞争更少的情况下重新招标，"
-         "AI 助手会推荐哪些企业。每个数字都附有方法，必要时附有不确定度。",
+    lede="Jovian Labs 将显微图像和公开数据转化为可直接使用的答案：图像中的颗粒到底有多大，哪些公共采购在竞争更少的情况下重新招标。"
+         "每个数字都附有方法，必要时附有不确定度。",
     b_alerts="分析显微图像", b_metro="查看价格",
     facts=["方法已在真值已知的图像上验证", "每张图像 1 美元，演示免费", "无需安装，无需注册账户", "每周检查欧盟 {n} 国的招标"],
     a_k="公共采购 · 欧盟 {n} 国", a_h="欧盟招标“第二次机会”提醒",
@@ -281,11 +279,10 @@ HOME = {
     all_prices="查看全部价格"),
 "ko": dict(
     title="Jovian Labs · 현미경 이미지 분석, EU 입찰 알림, AI 검색 데이터",
-    desc="SEM/TEM 이미지의 입자 크기 및 나노물질 스크리닝, 단면 기공률, 섬유 직경을 95% 신뢰구간과 함께 분석합니다. EU 16개국 유찰·재공고 입찰 알림과 "
-         "AI 추천 지수도 제공합니다.",
+    desc="SEM/TEM 이미지의 입자 크기 및 나노물질 스크리닝, 단면 기공률, 섬유 직경을 95% 신뢰구간과 함께 분석합니다. EU 16개국 유찰·재공고 입찰 알림도 제공합니다.",
     h1="놓치기 쉬운 답을, 믿을 수 있는 숫자로.",
     lede="Jovian Labs는 현미경 이미지와 공공 데이터를 바로 쓸 수 있는 답으로 바꿉니다. 이미지 속 입자는 실제로 얼마나 큰지, 어떤 공공조달이 경쟁이 "
-         "적은 상태로 재공고되는지, AI 어시스턴트는 어떤 기업을 추천하는지. 모든 수치에 방법을, 필요한 경우 불확도를 함께 제공합니다.",
+         "적은 상태로 재공고되는지. 모든 수치에 방법을, 필요한 경우 불확도를 함께 제공합니다.",
     b_alerts="현미경 이미지 분석하기", b_metro="가격 보기",
     facts=["참값을 아는 이미지로 방법 검증", "이미지당 1달러, 데모 무료", "설치 불필요, 계정 불필요", "EU {n}개국 입찰을 매주 확인"],
     a_k="공공조달 · EU {n}개국", a_h="EU 입찰 '세컨드 찬스' 알림",
