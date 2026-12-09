@@ -1,69 +1,69 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-09",
  "stats": {
   "FRA": {
-   "relaunch": 111,
-   "failed": 90
+   "relaunch": 108,
+   "failed": 101
   },
   "DEU": {
-   "relaunch": 111,
-   "failed": 214
+   "relaunch": 104,
+   "failed": 234
   },
   "ITA": {
-   "relaunch": 34,
-   "failed": 153
+   "relaunch": 33,
+   "failed": 156
   },
   "ESP": {
-   "relaunch": 66,
-   "failed": 88
+   "relaunch": 68,
+   "failed": 90
   },
   "POL": {
-   "relaunch": 515,
-   "failed": 536
+   "relaunch": 472,
+   "failed": 591
   },
   "ROU": {
-   "relaunch": 164,
-   "failed": 105
+   "relaunch": 156,
+   "failed": 125
   },
   "NLD": {
-   "relaunch": 9,
-   "failed": 29
+   "relaunch": 8,
+   "failed": 30
   },
   "BEL": {
    "relaunch": 13,
-   "failed": 34
+   "failed": 41
   },
   "AUT": {
-   "relaunch": 6,
-   "failed": 22
+   "relaunch": 7,
+   "failed": 23
   },
   "PRT": {
-   "relaunch": 19,
-   "failed": 33
+   "relaunch": 20,
+   "failed": 35
   },
   "CZE": {
-   "relaunch": 77,
-   "failed": 74
+   "relaunch": 78,
+   "failed": 84
   },
   "SWE": {
-   "relaunch": 16,
-   "failed": 44
+   "relaunch": 17,
+   "failed": 49
   },
   "FIN": {
-   "relaunch": 10,
-   "failed": 25
+   "relaunch": 11,
+   "failed": 26
   },
   "DNK": {
    "relaunch": 27,
-   "failed": 32
+   "failed": 33
   },
   "IRL": {
    "relaunch": 5,
    "failed": 9
   },
   "GRC": {
-   "relaunch": 9,
-   "failed": 11
+   "relaunch": 11,
+   "failed": 13
   }
  },
  "failures": []
