@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "37 7 * * 1"        # chaque lundi 07:37 UTC, après les appels d'offres, les alertes et l'index IA
   workflow_dispatch:
+    inputs:
+      check_gsc:
+        description: "Tester seulement Search Console (n'envoie rien, n'affiche que des codes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,7 +31,13 @@ jobs:
           python-version: "3.12"
       - name: Install the Google client (Search Console)
         run: pip install --quiet google-auth requests
+      - name: Check Search Console access only
+        if: ${{ inputs.check_gsc }}
+        env:
+          GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
+        run: python tools/report/gsc.py
       - name: Build and send the report
+        if: ${{ !inputs.check_gsc }}
         env:
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -34,6 +45,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/report/weekly.py
       - name: Commit the public Apify history
+        if: ${{ !inputs.check_gsc }}
         run: |
           git config user.name "Jovian Labs"
           git config user.email "jovianlabsstudio@gmail.com"

@@ -9,12 +9,25 @@ import json
 import urllib.parse
 
 SITE_URL = "https://jovianlabsstudio.com/"
+DOMAIN_PROPERTY = "sc-domain:jovianlabsstudio.com"
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 
 
-def gsc(raw, site=SITE_URL, days=28, today=None):
+def gsc(raw, site=None, days=28, today=None):
+    """Essaie la propriété « Préfixe de l'URL », puis la propriété « Domaine »."""
     if not raw:
         return None
+    if site:
+        return _gsc(raw, site, days, today)
+    try:
+        return _gsc(raw, SITE_URL, days, today)
+    except Exception as e:  # noqa: BLE001
+        if getattr(getattr(e, "response", None), "status_code", None) in (403, 404):
+            return _gsc(raw, DOMAIN_PROPERTY, days, today)
+        raise
+
+
+def _gsc(raw, site, days=28, today=None):
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
 
@@ -35,7 +48,8 @@ def gsc(raw, site=SITE_URL, days=28, today=None):
         r = rows[0] if rows else {}
         return dict(clicks=int(r.get("clicks", 0)), impressions=int(r.get("impressions", 0)), position=r.get("position"))
 
-    short = lambda u: u.replace(site.rstrip("/"), "") or "/"
+    base = "https://jovianlabsstudio.com"
+    short = lambda u: u.replace(base, "") or "/"
     return dict(
         period=f"{start.isoformat()} → {end.isoformat()}",
         now=total(start, end), before=total(p_start, p_end),
@@ -43,3 +57,18 @@ def gsc(raw, site=SITE_URL, days=28, today=None):
         queries=[(r["keys"][0], int(r["clicks"]), int(r["impressions"])) for r in q(["query"], 8)],
         countries=[(r["keys"][0].upper(), int(r["impressions"])) for r in q(["country"], 6)],
     )
+
+
+if __name__ == "__main__":
+    # Diagnostic sans données : n'affiche que des codes (les journaux du dépôt sont publics).
+    import os
+    raw = os.environ.get("GSC_SA_JSON")
+    if not raw:
+        raise SystemExit("GSC_SA_JSON absent")
+    for prop in (SITE_URL, DOMAIN_PROPERTY):
+        try:
+            _gsc(raw, prop)
+            print(f"{prop}: OK")
+        except Exception as e:  # noqa: BLE001
+            code = getattr(getattr(e, "response", None), "status_code", None)
+            print(f"{prop}: {type(e).__name__} {code or ''}")
