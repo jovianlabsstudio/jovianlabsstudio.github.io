@@ -71,4 +71,15 @@ if __name__ == "__main__":
             print(f"{prop}: OK")
         except Exception as e:  # noqa: BLE001
             code = getattr(getattr(e, "response", None), "status_code", None)
-            print(f"{prop}: {type(e).__name__} {code or ''}")
+            why = ""
+            try:
+                err = e.response.json().get("error", {})
+                reasons = [d.get("reason") for d in err.get("details", []) if d.get("reason")]
+                msg = err.get("message", "")
+                hint = ("API non activée" if "has not been used" in msg or "disabled" in msg.lower()
+                        else "compte de service sans accès à cette propriété" if "sufficient permission" in msg
+                        else "")
+                why = f"{err.get('status', '')} {','.join(reasons)} {hint}".strip()
+            except Exception:  # noqa: BLE001
+                pass
+            print(f"{prop}: {type(e).__name__} {code or ''} {why}")
