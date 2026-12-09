@@ -24,8 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install the Google client (Search Console)
+        run: pip install --quiet google-auth requests
       - name: Build and send the report
         env:
+          GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           POLAR_TOKEN: ${{ secrets.POLAR_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

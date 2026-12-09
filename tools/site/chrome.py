@@ -12,6 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://jovianlabsstudio.com"
 MAIL = "contact@jovianlabsstudio.com"
+# Cloudflare Web Analytics (mesure d'audience sans cookie). Le jeton du « beacon » est public par nature : il figure dans le code
+# source de chaque page. Vide = pas de mesure. Après l'avoir rempli : python3 tools/site/beacon.py (ajoute la balise aux pages existantes).
+CF_BEACON_TOKEN = ""
 LANGS = ["en", "fr", "de", "es", "it", "ja", "zh", "ko"]
 LANG_NAMES = {"en": "English", "fr": "Français", "de": "Deutsch", "es": "Español", "it": "Italiano",
               "ja": "日本語", "zh": "中文", "ko": "한국어", "pl": "Polski"}
@@ -153,8 +156,15 @@ def header(lang="en", active=None, alternates=None):
             f'<span>{lang.upper()}</span></summary><div>{"".join(items)}</div></details>')
     auto_map = {c: h for c, h in alternates.items() if h}
     script = AUTO % json.dumps(auto_map) if len(auto_map) > 1 else AUTO % "{}"
-    return (f'{script}<header class="site"><a class="brand" href="{route("home", lang)}"><img src="/assets/logo.svg" alt="" width="30" height="30">'
+    return (f'{script}{beacon()}<header class="site"><a class="brand" href="{route("home", lang)}"><img src="/assets/logo.svg" alt="" width="30" height="30">'
             f'Jovian Labs</a><nav aria-label="Main">{links}</nav>{menu}</header>')
+
+
+def beacon():
+    if not CF_BEACON_TOKEN:
+        return ""
+    return ("<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" "
+            f"data-cf-beacon='{{\"token\": \"{CF_BEACON_TOKEN}\"}}'></script>")
 
 
 def _cls(key, active):

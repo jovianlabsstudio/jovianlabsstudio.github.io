@@ -137,7 +137,7 @@ def history_delta(ap, today):
 
 
 # --------------------------------------------------------------------------- rendu
-def render(ap, prev, prev_key, po, si, ac, today, week, wt=None):
+def render(ap, prev, prev_key, po, si, ac, today, week, wt=None, gs=None):
     TD = "padding:6px 8px;border-bottom:1px solid #e4e2da;font-size:14px;vertical-align:top"
     TH = "padding:6px 8px;border-bottom:2px solid #e4e2da;font-size:12px;color:#55566e;text-align:left;text-transform:uppercase"
     table = lambda head, rows: (f"<table style='border-collapse:collapse;width:100%'><tr>{''.join(f'<th style={chr(39)}{TH}{chr(39)}>{esc(h)}</th>' for h in head)}</tr>"
@@ -176,7 +176,16 @@ def render(ap, prev, prev_key, po, si, ac, today, week, wt=None):
                  + (f" <b>Pays en erreur : {', '.join(si['failures'])}</b>." if si["failures"] else "") + "</li>"
                  f"<li>Index IA, gelé depuis le 9 décembre ({si['ai_week']}) : {si['ai_answers']} réponses, {si['ai_errors']} erreur(s).</li>"
                  f"<li>Pages publiées dans les sitemaps : {si['pages']}.</li>"
-                 f"<li>Trafic Google : Search Console (pas encore relié au rapport).</li></ul>")
+                 + ("" if gs else "<li>Trafic Google : Search Console pas encore relié (secret GSC_SA_JSON absent).</li>") + "</ul>")
+    if gs:
+        n, b = gs["now"], gs["before"]
+        parts.append(f"<h3>3 bis. Google Search Console ({esc(gs['period'])})</h3>"
+                     f"<p><b>{n['impressions']}</b> impressions ({sign(n['impressions'] - b['impressions'])}), <b>{n['clicks']}</b> clics "
+                     f"({sign(n['clicks'] - b['clicks'])}) par rapport aux 28 jours précédents"
+                     + (f", position moyenne {n['position']:.1f}" if n["position"] else "") + ".</p>"
+                     + (table(["Page", "Clics", "Impressions"], [[esc(u), c, i] for u, c, i in gs["pages"]]) if gs["pages"] else "")
+                     + (table(["Requête", "Clics", "Impressions"], [[esc(k), c, i] for k, c, i in gs["queries"]]) if gs["queries"] else "")
+                     + (f"<p class='s'>Pays (impressions) : {esc(', '.join(f'{k} {v}' for k, v in gs['countries']))}.</p>" if gs["countries"] else ""))
     # 4. automatisations
     if ac is not None:
         rows = [[esc(n), w["success"], (f"<b style='color:#b3261e'>{w['failure']}</b>" if w["failure"] else "0"), esc(w["last"][:16].replace("T", " "))]
@@ -244,7 +253,13 @@ def main():
         wt = watch()
     except Exception as e:  # noqa: BLE001 — la veille ne doit jamais bloquer le rapport
         wt = ([], [f"veille: {type(e).__name__}"])
-    subject, body = render(ap, prev, prev_key, po, si, ac, today.isoformat(), week, wt)
+    try:
+        from gsc import gsc
+        gs = gsc(os.environ.get("GSC_SA_JSON"))
+    except Exception as e:  # noqa: BLE001 — Search Console ne doit jamais bloquer le rapport
+        gs = None
+        print("gsc:", type(e).__name__)
+    subject, body = render(ap, prev, prev_key, po, si, ac, today.isoformat(), week, wt, gs)
     if a.dry_run:
         (HERE / "preview.html").write_text(f"<!doctype html><meta charset='utf-8'><title>{esc(subject)}</title>{body}", encoding="utf-8")
         print(subject)
