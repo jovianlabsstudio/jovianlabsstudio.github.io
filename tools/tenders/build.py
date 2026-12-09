@@ -62,19 +62,19 @@ KEYWORDS = [  # repli quand l'avis n'a pas de code CPV
 
 # Libellés des secteurs et des pays dans les autres langues (fr et en sont dans SECTORS / COUNTRIES).
 SECTOR_I18N = {
-    "travaux": dict(de="Bauleistungen", es="Obras y construcción", it="Lavori e costruzioni"),
-    "sante": dict(de="Medizin und Pharma", es="Sanidad y farmacia", it="Sanità e farmaceutica"),
-    "nettoyage-dechets": dict(de="Reinigung, Abfall, Umwelt", es="Limpieza, residuos, medio ambiente", it="Pulizia, rifiuti, ambiente"),
-    "maintenance": dict(de="Wartung und Reparatur", es="Mantenimiento y reparación", it="Manutenzione e riparazione"),
-    "vehicules-transport": dict(de="Fahrzeuge und Transport", es="Vehículos y transporte", it="Veicoli e trasporti"),
-    "alimentation": dict(de="Lebensmittel und Verpflegung", es="Alimentación y restauración", it="Alimenti e ristorazione"),
-    "assurance-finance": dict(de="Versicherung und Finanzen", es="Seguros y finanzas", it="Assicurazioni e finanza"),
-    "ingenierie-etudes": dict(de="Ingenieurleistungen, Studien, Prüfungen", es="Ingeniería, estudios, ensayos", it="Ingegneria, studi, collaudi"),
-    "informatique": dict(de="IT und Software", es="Informática y software", it="Informatica e software"),
-    "services-entreprises": dict(de="Unternehmensdienstleistungen", es="Servicios a empresas", it="Servizi alle imprese"),
-    "formation": dict(de="Bildung und Schulung", es="Formación y educación", it="Formazione e istruzione"),
-    "equipements": dict(de="Ausrüstung, Möbel, Material", es="Equipos, mobiliario, suministros", it="Attrezzature, arredi, forniture"),
-    "autres": dict(de="Sonstiges", es="Otros", it="Altro"),
+    "travaux": dict(de="Bauleistungen", es="Obras y construcción", it="Lavori e costruzioni", pl="Roboty budowlane"),
+    "sante": dict(de="Medizin und Pharma", es="Sanidad y farmacia", it="Sanità e farmaceutica", pl="Medycyna i farmacja"),
+    "nettoyage-dechets": dict(de="Reinigung, Abfall, Umwelt", es="Limpieza, residuos, medio ambiente", it="Pulizia, rifiuti, ambiente", pl="Sprzątanie, odpady, środowisko"),
+    "maintenance": dict(de="Wartung und Reparatur", es="Mantenimiento y reparación", it="Manutenzione e riparazione", pl="Konserwacja i naprawy"),
+    "vehicules-transport": dict(de="Fahrzeuge und Transport", es="Vehículos y transporte", it="Veicoli e trasporti", pl="Pojazdy i transport"),
+    "alimentation": dict(de="Lebensmittel und Verpflegung", es="Alimentación y restauración", it="Alimenti e ristorazione", pl="Żywność i catering"),
+    "assurance-finance": dict(de="Versicherung und Finanzen", es="Seguros y finanzas", it="Assicurazioni e finanza", pl="Ubezpieczenia i finanse"),
+    "ingenierie-etudes": dict(de="Ingenieurleistungen, Studien, Prüfungen", es="Ingeniería, estudios, ensayos", it="Ingegneria, studi, collaudi", pl="Inżynieria, badania, kontrole"),
+    "informatique": dict(de="IT und Software", es="Informática y software", it="Informatica e software", pl="IT i oprogramowanie"),
+    "services-entreprises": dict(de="Unternehmensdienstleistungen", es="Servicios a empresas", it="Servizi alle imprese", pl="Usługi dla firm"),
+    "formation": dict(de="Bildung und Schulung", es="Formación y educación", it="Formazione e istruzione", pl="Szkolenia i edukacja"),
+    "equipements": dict(de="Ausrüstung, Möbel, Material", es="Equipos, mobiliario, suministros", it="Attrezzature, arredi, forniture", pl="Sprzęt, meble, materiały"),
+    "autres": dict(de="Sonstiges", es="Otros", it="Altro", pl="Inne"),
 }
 COUNTRY_NAMES = {
     "fr": {"FRA": "France", "DEU": "Allemagne", "ITA": "Italie", "ESP": "Espagne", "POL": "Pologne", "ROU": "Roumanie", "NLD": "Pays-Bas",
@@ -89,16 +89,19 @@ COUNTRY_NAMES = {
     "it": {"FRA": "Francia", "DEU": "Germania", "ITA": "Italia", "ESP": "Spagna", "POL": "Polonia", "ROU": "Romania", "NLD": "Paesi Bassi",
            "BEL": "Belgio", "AUT": "Austria", "PRT": "Portogallo", "CZE": "Cechia", "SWE": "Svezia", "FIN": "Finlandia", "DNK": "Danimarca",
            "IRL": "Irlanda", "GRC": "Grecia"},
+    "pl": {"FRA": "Francja", "DEU": "Niemcy", "ITA": "Włochy", "ESP": "Hiszpania", "POL": "Polska", "ROU": "Rumunia", "NLD": "Holandia",
+           "BEL": "Belgia", "AUT": "Austria", "PRT": "Portugalia", "CZE": "Czechy", "SWE": "Szwecja", "FIN": "Finlandia", "DNK": "Dania",
+           "IRL": "Irlandia", "GRC": "Grecja"},
 }
 # Pays publiés aussi dans leur langue (en plus de l'anglais)
-LOCAL = {"DEU": "de", "AUT": "de", "ESP": "es", "ITA": "it"}
+LOCAL = {"DEU": "de", "AUT": "de", "ESP": "es", "ITA": "it", "POL": "pl"}  # pl ajouté le 9 décembre 2026 (43 % des relances)
 
 
 def sector_name(sec, lang):
     """sec = (slug, libellé fr, libellé en) renvoyé par sector_of."""
     if lang == "fr":
         return sec[1]
-    if lang in ("de", "es", "it"):
+    if lang in ("de", "es", "it", "pl"):
         return SECTOR_I18N.get(sec[0], {}).get(lang, sec[2])
     return sec[2]
 
@@ -210,6 +213,41 @@ L = {
                nav_all="Tutti i paesi", alerts_cta="Preferisce l'email? Riceva ogni lunedì quelle del suo paese e del suo settore, gratis o Pro:",
                alerts_link="avvisi sulle gare", alerts_path="/it/alerts/", alerts_title="Avvisi"),
 }
+L["pl"] = dict(rel="Otwarte przetargi ponawiające nieudane postępowanie", fail="Niedawno unieważnione postępowania (brak ofert lub wszystkie odrzucone)",
+               deadline="Termin", buyer="Zamawiający", proc="Postępowanie", sector="Branża", value="Szac. wartość", why="Powód", notice="Ogłoszenie",
+               published="Opublikowano", lots="Części", no_rece="brak ofert", all_rej="wszystkie odrzucone", relaunch="ponowne ogłoszenie",
+               match_high="duże dopasowanie", match_medium="prawdopodobne dopasowanie", boamp="wspomina o niepowodzeniu", open="otwarte",
+               more="kolejnych części", planned="planowane ponowne ogłoszenie", none="W tym tygodniu brak.",
+               cta="Otrzymuj te okazje ze swojej branży każdego ranka: uruchom nasz Actor w Apify z codziennym harmonogramem i odbieraj wyniki e-mailem, w Slacku lub w Arkuszach Google.",
+               cta_link="Failed & Relaunched Public Tenders w Apify", updated="Aktualizacja",
+               sources="Źródła: TED (Urząd Publikacji UE). Przed podjęciem działań zawsze sprawdź oficjalne ogłoszenie.",
+               nav_all="Wszystkie kraje", alerts_cta="Wolisz e-mail? Co poniedziałek okazje z Twojego kraju i branży, bezpłatnie lub w wersji Pro (e-maile po angielsku):",
+               alerts_link="alerty przetargowe", alerts_path="/alerts/", alerts_title="Alerty")
+# Badge « 0 offre reçue » : la base juridique de la négociation directe après un échec sans aucune offre.
+ZERO = {"fr": ("0 offre reçue — R2122-2",
+               "« 0 offre reçue » : après un appel d'offres sans aucune offre, l'acheteur peut, sous conditions, passer le marché sans publicité "
+               "ni mise en concurrence préalables (article R2122-2 du Code de la commande publique), s'il ne modifie pas substantiellement les "
+               "conditions initiales. Un fournisseur qui se manifeste tôt peut donc être consulté directement."),
+        "en": ("0 tenders — EU dir. art. 32(2)(a)",
+               "“0 tenders”: when an open or restricted procedure receives no tender, the buyer may award the contract by negotiated procedure "
+               "without prior publication, provided the initial conditions are not substantially altered (Directive 2014/24/EU, Article 32(2)(a)). "
+               "A supplier who comes forward early can be approached directly."),
+        "de": ("0 Angebote — RL 2014/24/EU Art. 32",
+               "„0 Angebote“: Ist in einem offenen oder nicht offenen Verfahren kein Angebot eingegangen, darf der Auftraggeber ohne vorherige "
+               "Bekanntmachung verhandeln, wenn die ursprünglichen Bedingungen nicht grundlegend geändert werden (Richtlinie 2014/24/EU, Art. 32 Abs. 2 "
+               "Buchst. a). Wer sich früh meldet, kann direkt angesprochen werden."),
+        "es": ("0 ofertas — Dir. UE art. 32.2.a",
+               "«0 ofertas»: si un procedimiento abierto o restringido no recibe ofertas, el órgano de contratación puede adjudicar por procedimiento "
+               "negociado sin publicidad previa, sin modificar sustancialmente las condiciones iniciales (Directiva 2014/24/UE, artículo 32.2.a). "
+               "Un proveedor que se presenta pronto puede ser consultado directamente."),
+        "it": ("0 offerte — dir. UE art. 32.2.a",
+               "«0 offerte»: se una procedura aperta o ristretta non riceve offerte, la stazione appaltante può aggiudicare con procedura negoziata "
+               "senza previa pubblicazione, senza modificare in modo sostanziale le condizioni iniziali (direttiva 2014/24/UE, articolo 32.2.a). "
+               "Un fornitore che si fa avanti presto può essere consultato direttamente."),
+        "pl": ("0 ofert — dyr. UE art. 32 ust. 2 lit. a",
+               "„0 ofert”: jeśli w przetargu nieograniczonym lub ograniczonym nie złożono żadnej oferty, zamawiający może udzielić zamówienia w trybie "
+               "negocjacyjnym bez uprzedniej publikacji, o ile pierwotne warunki nie zostaną istotnie zmienione (dyrektywa 2014/24/UE, art. 32 ust. 2 "
+               "lit. a). Dostawca, który zgłosi się wcześnie, może zostać zaproszony bezpośrednio.")}
 L["en"]["alerts_title"] = "Alerts"
 L["fr"]["alerts_title"] = "Alertes"
 
@@ -254,12 +292,14 @@ def table_failed(items, t, lang, limit=150):
         lots = "; ".join(esc(l[:70]) for l in x["lots"])
         more = f" (+{x['n_lots'] - len(x['lots'])} {t['more']})" if x["n_lots"] > len(x["lots"]) else ""
         planned = f" <span class='tag hot'>{t['planned']}</span>" if x["relaunch_planned"] else ""
+        zero = f"<div><span class='tag zero'>{esc(ZERO[lang][0])}</span></div>" if "no-rece" in x["reasons"] else ""
         sec = sector_name(sector_of(x.get("cpv"), x.get("title")), lang)
         rows.append(f"<tr><td class='num'>{esc(x['published'])}</td><td>{esc(x['buyer'])}</td>"
                     f"<td><a href='{esc(x['url'])}' rel='nofollow noopener' target='_blank'>{esc((x['title'] or '')[:150])}</a>"
                     f"<div class='small'>{lots}{esc(more)}</div></td><td>{esc(sec)}</td><td class='num'>{esc(money(x['value'], x['currency']))}</td>"
-                    f"<td><span class='tag'>{esc(why)}</span>{planned}</td></tr>")
-    return (f"<div class='card'><table><thead><tr><th>{t['published']}</th><th>{t['buyer']}</th><th>{t['proc']} · {t['lots']}</th><th>{t['sector']}</th>"
+                    f"<td><span class='tag'>{esc(why)}</span>{planned}{zero}</td></tr>")
+    note = f"<p class='small'>{esc(ZERO[lang][1])}</p>" if any("no-rece" in x["reasons"] for x in items[:limit]) else ""
+    return note + (f"<div class='card'><table><thead><tr><th>{t['published']}</th><th>{t['buyer']}</th><th>{t['proc']} · {t['lots']}</th><th>{t['sector']}</th>"
             f"<th>{t['value']}</th><th>{t['why']}</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
 
 
@@ -322,6 +362,15 @@ def render_country(out, code, data, today, week, lang, sector=None):
                 f"offerte escluse in {n}, aggiornato ogni settimana. Appalti pubblici con poca concorrenza.")
         lede = ("Quando un appalto pubblico non riceve offerte, quasi sempre torna in gara, spesso con meno concorrenza. Dopo una procedura "
                 "andata deserta, la direttiva UE consente perfino di negoziare direttamente. Ecco le nuove gare aperte e le procedure fallite recenti.")
+    elif lang == "pl":
+        scope = ""
+        h1 = "Unieważnione i ponownie ogłoszone przetargi publiczne w Polsce"
+        title = f"Nieudane i ponownie ogłoszone przetargi publiczne w Polsce (tydzień {week})"
+        desc = (f"Otwarte przetargi ponawiające nieudane postępowanie: {len(rel)}. Postępowania bez ofert lub z odrzuconymi ofertami: {len(fail)}. "
+                "Aktualizacja co tydzień. Zamówienia publiczne z niewielką konkurencją.")
+        lede = ("Gdy zamówienie publiczne nie otrzyma żadnej oferty, zwykle zostaje ogłoszone ponownie, często przy mniejszej konkurencji. "
+                "Po nieudanym postępowaniu dyrektywa UE pozwala zamawiającemu nawet negocjować bezpośrednio. Oto otwarte ponowne przetargi "
+                "i niedawne nieudane postępowania.")
     else:
         scope = f": {sector[2].lower()}" if sector else ""
         h1 = f"Second-chance public tenders in {name}{scope}"
@@ -330,7 +379,7 @@ def render_country(out, code, data, today, week, lang, sector=None):
                 "updated weekly. Public contracts with little competition.")
         lede = ("When a public contract gets no tenders, it usually comes back, often with less competition. Under the EU directive, the buyer may even "
                 "negotiate directly after an unsuccessful procedure. Here are the open relaunches and the recent failures.")
-    path = (f"{lang}/" if lang in ("de", "es", "it") else "") + f"tenders/{slug}/" + (f"{sector[0]}/" if sector else "")
+    path = (f"{lang}/" if lang in ("de", "es", "it", "pl") else "") + f"tenders/{slug}/" + (f"{sector[0]}/" if sector else "")
     alternates = None
     if code in LOCAL and not sector:
         alternates = {"en": f"/tenders/{slug}/", LOCAL[code]: f"/{LOCAL[code]}/tenders/{slug}/"}

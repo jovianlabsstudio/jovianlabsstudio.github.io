@@ -14,7 +14,10 @@ SITE = "https://jovianlabsstudio.com"
 MAIL = "contact@jovianlabsstudio.com"
 LANGS = ["en", "fr", "de", "es", "it", "ja", "zh", "ko"]
 LANG_NAMES = {"en": "English", "fr": "Français", "de": "Deutsch", "es": "Español", "it": "Italiano",
-              "ja": "日本語", "zh": "中文", "ko": "한국어"}
+              "ja": "日本語", "zh": "中文", "ko": "한국어", "pl": "Polski"}
+# Langues publiées seulement pour quelques pages (le polonais : appels d'offres en Pologne). Elles n'apparaissent
+# dans le menu de langue que sur les pages qui existent dans cette langue.
+EXTRA_LANGS = ["pl"]
 
 # Adresse de chaque rubrique par langue ; une langue absente retombe sur l'anglais.
 ROUTES = {
@@ -22,7 +25,7 @@ ROUTES = {
     "pricing": {l: ("/pricing/" if l == "en" else f"/{l}/pricing/") for l in LANGS},
     "alerts": {"en": "/alerts/", "fr": "/fr/alertes/", "de": "/de/alerts/", "es": "/es/alerts/", "it": "/it/alerts/"},
     "tenders": {"en": "/tenders/", "fr": "/tenders/france/", "de": "/de/tenders/germany/", "es": "/es/tenders/spain/",
-                "it": "/it/tenders/italy/"},
+                "it": "/it/tenders/italy/", "pl": "/pl/tenders/poland/"},
     "metrology": {"en": "/metrology/", "ja": "/ja/metrology/", "zh": "/zh/metrology/", "ko": "/ko/metrology/"},
     "ai-index": {"en": "/ai-index/"},
     "scale-check": {"en": "/metrology/scale-check/"},
@@ -39,6 +42,7 @@ NAV_LABELS = {
     "ja": {"tenders": "入札", "alerts": "アラート", "metrology": "画像計測", "ai-index": "AIインデックス", "games": "ゲーム", "pricing": "料金"},
     "zh": {"tenders": "招标", "alerts": "提醒", "metrology": "图像测量", "ai-index": "AI 指数", "games": "游戏", "pricing": "价格"},
     "ko": {"tenders": "입찰", "alerts": "알림", "metrology": "이미지 계측", "ai-index": "AI 지수", "games": "게임", "pricing": "가격"},
+    "pl": {"tenders": "Przetargi", "alerts": "Alerty", "metrology": "Analiza obrazów", "ai-index": "Indeks AI", "games": "Gry", "pricing": "Cennik"},
 }
 
 FOOT = {
@@ -92,6 +96,13 @@ FOOT = {
                legal="독립 운영; EU 출판국, DILA, Apify, Polar, Google, Perplexity와 관련이 없습니다."),
 }
 
+FOOT["pl"] = dict(products="Produkty", free="Bezpłatnie", lang="Język",
+                  tagline="Małe, niezawodne narzędzia danych. Każda liczba ma swoją metodę, a gdy to ważne, także niepewność.",
+                  links=[("alerts", "Alerty przetargowe"), ("tenders", "Przetargi unieważnione i ponowione"),
+                         ("metrology", "Analiza obrazów mikroskopowych"), ("pricing", "Cennik")],
+                  free_links=[("scale-check", "Kontrola skali obrazów SEM"), ("games", "Gry logiczne")],
+                  legal="Niezależny serwis; bez powiązań z Urzędem Publikacji UE, DILA, Apify, Polar, Google ani Perplexity.")
+
 GLOBE = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
          '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.9 5.8 3.9 9s-1.3 6.2-3.9 9c-2.6-2.8-3.9-5.8-3.9-9S9.4 5.8 12 3z"/></svg>')
 
@@ -132,7 +143,7 @@ def header(lang="en", active=None, alternates=None):
     links = "".join(f'<a href="{route(k, lang)}"{_cls(k, active)}{cur if k == active else ""}>{esc(nav_label(k, lang))}</a>'
                     for k in NAV_ORDER)
     items = []
-    for code in LANGS:
+    for code in LANGS + [c for c in EXTRA_LANGS if alternates.get(c)]:
         href = alternates.get(code) or route("home", code)
         if not exists(href):
             href = "/"

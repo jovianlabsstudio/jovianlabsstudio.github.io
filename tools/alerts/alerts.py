@@ -194,7 +194,8 @@ def where_label(sub, lang):
 
 
 def default_language(country):
-    return "fr" if country == "FRA" else LOCAL.get(country, "en")
+    lang = "fr" if country == "FRA" else LOCAL.get(country, "en")
+    return lang if lang in T else "en"  # pages en polonais, mais e-mails pas encore traduits
 
 
 TD = "padding:7px 8px;border-bottom:1px solid #e4e2da;vertical-align:top;font-size:14px"
