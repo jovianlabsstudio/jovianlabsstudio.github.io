@@ -36,7 +36,15 @@ def _gsc(raw, site, days=28, today=None):
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
 
-    info = json.loads(raw)
+    raw = raw.strip()
+    if raw.startswith("{"):
+        info = json.loads(raw)
+    else:  # secret = le refresh token seul ; l'ID et le code secret du client sont dans deux autres secrets
+        import os
+        info = {"refresh_token": raw, "client_id": os.environ.get("GSC_CLIENT_ID", "").strip(),
+                "client_secret": os.environ.get("GSC_CLIENT_SECRET", "").strip()}
+        if not info["client_id"] or not info["client_secret"]:
+            raise ValueError("secrets GSC_CLIENT_ID / GSC_CLIENT_SECRET manquants")
     for k in ("web", "installed"):  # JSON du client téléchargé depuis Google Cloud, avec "refresh_token" ajouté à côté
         if isinstance(info.get(k), dict):
             info = {**info[k], **{x: v for x, v in info.items() if x != k}}
