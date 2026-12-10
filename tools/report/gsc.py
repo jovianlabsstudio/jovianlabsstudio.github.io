@@ -37,6 +37,11 @@ def _gsc(raw, site, days=28, today=None):
     from google.oauth2 import service_account
 
     info = json.loads(raw)
+    for k in ("web", "installed"):  # JSON du client téléchargé depuis Google Cloud, avec "refresh_token" ajouté à côté
+        if isinstance(info.get(k), dict):
+            info = {**info[k], **{x: v for x, v in info.items() if x != k}}
+    if "client_id" in info and "client_email" not in info and "refresh_token" not in info:
+        raise ValueError("refresh_token manquant dans GSC_OAUTH_JSON")
     if "refresh_token" in info:
         from google.oauth2.credentials import Credentials
         creds = Credentials(None, refresh_token=info["refresh_token"], client_id=info["client_id"],
