@@ -146,8 +146,27 @@ def not_found():
     write("/404", shell("en", "/404", "Page not found · Jovian Labs", "Page not found.", body, noindex=True))
 
 
+def privacy():
+    body = ("<h1>Privacy policy</h1><p class='lede'>Last updated: 10 December 2026.</p>"
+            "<h2>Website</h2><p>This website sets no cookies and runs no advertising trackers. Audience is measured with "
+            "Cloudflare Web Analytics, which does not use cookies or fingerprinting. The site is hosted on GitHub Pages; "
+            "like any web host, it receives standard technical logs (IP address, browser) that we cannot access.</p>"
+            "<h2>Tender alerts</h2><p>When you subscribe, Polar (polar.sh) handles checkout, payment, invoicing and VAT as "
+            "merchant of record. We receive your e-mail address and the filters you chose (country, sector, keywords, "
+            "language), and use them only to send the alerts, through Resend (EU region). You can unsubscribe at any time "
+            "from the customer portal or by replying to any alert.</p>"
+            "<h2>Image analysis</h2><p>The free scale-check tool runs entirely in your browser: images never leave your "
+            "computer. Paid analyses run on Apify under your own Apify account; we do not keep your images.</p>"
+            "<h2>Google data</h2><p>Our internal reporting reads Google Search Console statistics for this website only "
+            "(read-only access, used for our own reporting, never shared or sold).</p>"
+            "<h2>Contact</h2><p>For any request about your data (access, correction, deletion): "
+            "<a href='mailto:contact@jovianlabsstudio.com'>contact@jovianlabsstudio.com</a>.</p>")
+    write("/privacy/", shell("en", "/privacy/", "Privacy policy · Jovian Labs",
+                             "How Jovian Labs handles data: no cookies, alerts via Polar and Resend, images never stored.", body))
+
+
 def sitemap_home(today):
-    paths = list(HOME_PATH.values()) + list(PRICING_PATH.values())
+    paths = list(HOME_PATH.values()) + list(PRICING_PATH.values()) + ["/privacy/"]
     urls = "".join(f"<url><loc>{SITE}{p}</loc><lastmod>{today}</lastmod></url>" for p in paths)
     (ROOT / "sitemap-home.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
@@ -161,6 +180,7 @@ def main():
             home(lang, stats)
             pricing(lang, cfg)
     not_found()
+    privacy()
     sitemap_home(dt.date.today().isoformat())
     print("site pages:", ", ".join(HOME_PATH.values()), "+ pricing, 404, sitemap-home.xml")
 

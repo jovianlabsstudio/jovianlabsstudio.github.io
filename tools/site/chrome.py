@@ -183,7 +183,7 @@ def footer(lang="en", extra=""):
     return (f'<footer class="site"><div class="fgrid"><div><b>Jovian Labs</b><p>{esc(t["tagline"])}</p>'
             f'<p><a href="mailto:{MAIL}">{MAIL}</a></p></div>{col(t["products"], t["links"])}{col(t["free"], t["free_links"])}</div>'
             f'<p class="small langs-foot">{esc(t["lang"])} : {langs}</p>'
-            f'{f"<p class=small>{extra}</p>" if extra else ""}<p class="small">© 2026 Jovian Labs. {esc(t["legal"])}</p></footer>')
+            f'{f"<p class=small>{extra}</p>" if extra else ""}<p class="small">© 2026 Jovian Labs. {esc(t["legal"])} · <a href="/privacy/">Privacy</a></p></footer>')
 
 
 def hreflang_links(alternates):
