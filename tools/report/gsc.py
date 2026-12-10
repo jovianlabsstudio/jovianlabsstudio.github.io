@@ -94,4 +94,6 @@ if __name__ == "__main__":
                 why = f"{err.get('status', '')} {','.join(reasons)} {hint}".strip()
             except Exception:  # noqa: BLE001
                 pass
-            print(f"{prop}: {type(e).__name__} {code or ''} {why}")
+            import re as _re
+            detail = _re.sub(r"[A-Za-z0-9_\-./]{20,}", "…", str(e))[:160]  # masque tout ce qui ressemble à un jeton
+            print(f"{prop}: {type(e).__name__} {code or ''} {why} | {detail}")
