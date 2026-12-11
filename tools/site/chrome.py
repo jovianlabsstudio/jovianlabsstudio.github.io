@@ -14,7 +14,7 @@ SITE = "https://jovianlabsstudio.com"
 MAIL = "contact@jovianlabsstudio.com"
 # Cloudflare Web Analytics (mesure d'audience sans cookie). Le jeton du « beacon » est public par nature : il figure dans le code
 # source de chaque page. Vide = pas de mesure. Après l'avoir rempli : python3 tools/site/beacon.py (ajoute la balise aux pages existantes).
-CF_BEACON_TOKEN = ""
+CF_BEACON_TOKEN = "d70eac0149124e9396a970342b9ff288"
 LANGS = ["en", "fr", "de", "es", "it", "ja", "zh", "ko"]
 LANG_NAMES = {"en": "English", "fr": "Français", "de": "Deutsch", "es": "Español", "it": "Italiano",
               "ja": "日本語", "zh": "中文", "ko": "한국어", "pl": "Polski"}
