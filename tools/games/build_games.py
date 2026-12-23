@@ -52,7 +52,7 @@ T = {
                 alt="Sleigh Race: reindeer sleighs racing down a snowy track under the northern lights"),
             "monster-exit": dict(
                 k="Puzzle", tag="Clear the haunted board: tap each monster to send it running out, in the right order.",
-                desc="Mummies, werewolves, ghosts, vampires and gargoyles crowd a haunted board. Tap a monster and it runs straight ahead "
+                desc="Mummies, werewolves, ghosts, vampires and gargoyles stand on a haunted chess board lit by candles. Tap a monster and it runs straight ahead "
                      "until it leaves the board, unless a tomb or another monster stands in its way. Find the right order, pick up bombs to "
                      "blast tombs open, wait for the bats to clear the path and follow the arrow tiles that turn every monster crossing them.",
                 how=[("Look", "Each monster runs the way it faces. Its dotted path shows where it would go."),
@@ -62,7 +62,7 @@ T = {
                       "New monsters, bombs, bats and arrow tiles, introduced one at a time",
                       "A Daily challenge from level 21, the same board for everyone",
                       "Lucky levels every 7 levels, with charms to collect"],
-                alt="Monster Exit: a haunted board crowded with monsters running out and a bomb exploding"),
+                alt="Monster Exit: a haunted chess board by candlelight, with a mummy, a vampire and a ghost, and a bronze werewolf running off it"),
             "monster-steps": dict(
                 k="Halloween puzzle", tag="A turn-based Halloween escape: every step you take, the monsters take theirs.",
                 desc="Lead a little witch to the glowing door, one tile at a time, while a mummy, a werewolf, a vampire and a stone gargoyle close in. "
@@ -127,7 +127,7 @@ T = {
                 alt="Sleigh Race : des traîneaux tirés par des rennes dévalent une piste enneigée sous l'aurore boréale"),
             "monster-exit": dict(
                 k="Puzzle", tag="Videz le plateau hanté : touchez chaque monstre pour le faire sortir, dans le bon ordre.",
-                desc="Momies, loups-garous, fantômes, vampires et gargouilles encombrent un plateau hanté. Touchez un monstre : il file tout droit "
+                desc="Momies, loups-garous, fantômes, vampires et gargouilles se dressent sur un échiquier hanté, à la lueur des bougies. Touchez un monstre : il file tout droit "
                      "jusqu'à sortir du plateau, sauf si une tombe ou un autre monstre lui barre la route. Trouvez le bon ordre, ramassez des bombes "
                      "pour faire sauter les tombes, attendez que les chauves-souris libèrent le passage et suivez les dalles fléchées qui font tourner les monstres.",
                 how=[("Observer", "Chaque monstre file dans la direction où il regarde. Son trajet en pointillés montre où il irait."),
@@ -137,7 +137,7 @@ T = {
                       "Nouveaux monstres, bombes, chauves-souris et dalles fléchées, présentés un par un",
                       "Un défi du jour dès le niveau 21, le même plateau pour tout le monde",
                       "Un niveau porte-bonheur tous les 7 niveaux, avec des porte-bonheur à collectionner"],
-                alt="Monster Exit : un plateau hanté rempli de monstres qui s'enfuient et une bombe qui explose"),
+                alt="Monster Exit : un échiquier hanté à la lueur des bougies, avec une momie, un vampire et un fantôme, et un loup-garou de bronze qui s'enfuit"),
             "monster-steps": dict(
                 k="Puzzle d'Halloween", tag="Une évasion au tour par tour pour Halloween : à chaque pas que vous faites, les monstres font le leur.",
                 desc="Guidez une petite sorcière jusqu'à la porte lumineuse, case par case, pendant qu'une momie, un loup-garou, un vampire "
