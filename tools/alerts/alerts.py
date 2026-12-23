@@ -17,6 +17,7 @@ import json
 import os
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -164,11 +165,18 @@ def matches(item, sub):
         return False
     if sub.get("sector") and sub["sector"] not in ("all", "") and item.get("sector") != sub["sector"]:
         return False
-    kws = [k.strip().lower() for k in (sub.get("keywords") or "").split(",") if k.strip()]
+    # même règle que le filtre du site : les virgules séparent des alternatives, tous les mots d'une alternative doivent
+    # se trouver dans le titre, l'acheteur ou les lots, sans tenir compte des accents
+    kws = [plain(k).split() for k in (sub.get("keywords") or "").split(",") if k.strip()]
     if kws:
-        text = f"{item.get('title') or ''} {item.get('buyer') or ''}".lower()
-        return any(k in text for k in kws)
+        text = plain(" ".join([item.get("title") or "", item.get("buyer") or "", *map(str, item.get("lots") or [])]))
+        return any(all(w in text for w in k) for k in kws)
     return True
+
+
+def plain(s):
+    s = unicodedata.normalize("NFD", s.lower().replace("ł", "l").replace("ß", "ss").replace("’", "'"))
+    return "".join(c for c in s if not unicodedata.combining(c))
 
 
 # --------------------------------------------------------------------------- rendu

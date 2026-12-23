@@ -252,6 +252,38 @@ L["en"]["alerts_title"] = "Alerts"
 L["fr"]["alerts_title"] = "Alertes"
 
 
+FILTER = {  # filtre dans la page (assets/tender-filter.js)
+    "en": dict(ph="Word or buyer: cleaning, school, software…", all="All sectors", zero="0 tenders received", n="{n} of {t}",
+               mail="Get new ones by email every Monday", empty="No match in this list.",
+               none="Nothing matches this week. The Monday email will tell you when something does."),
+    "fr": dict(ph="Mot ou acheteur : nettoyage, école, logiciel…", all="Tous les secteurs", zero="0 offre reçue", n="{n} sur {t}",
+               mail="Recevoir les prochains par e-mail, chaque lundi", empty="Aucun résultat dans cette liste.",
+               none="Rien ne correspond cette semaine. L'e-mail du lundi vous préviendra dès qu'un avis correspond."),
+    "de": dict(ph="Wort oder Auftraggeber: Reinigung, Schule, Software…", all="Alle Branchen", zero="0 Angebote", n="{n} von {t}",
+               mail="Neue jeden Montag per E-Mail erhalten", empty="Kein Treffer in dieser Liste.",
+               none="Diese Woche kein Treffer. Die E-Mail am Montag meldet sich, sobald etwas passt."),
+    "es": dict(ph="Palabra u órgano: limpieza, colegio, software…", all="Todos los sectores", zero="0 ofertas", n="{n} de {t}",
+               mail="Recibir los nuevos por correo cada lunes", empty="Sin resultados en esta lista.",
+               none="Nada coincide esta semana. El correo del lunes le avisará en cuanto haya algo."),
+    "it": dict(ph="Parola o ente: pulizie, scuola, software…", all="Tutti i settori", zero="0 offerte", n="{n} di {t}",
+               mail="Ricevere i nuovi via email ogni lunedì", empty="Nessun risultato in questo elenco.",
+               none="Nessun risultato questa settimana. L'email del lunedì la informerà appena c'è qualcosa."),
+    "pl": dict(ph="Słowo lub zamawiający: sprzątanie, szkoła, szpital…", all="Wszystkie branże", zero="0 ofert", n="{n} z {t}",
+               mail="Otrzymuj nowe e-mailem w każdy poniedziałek", empty="Brak wyników na tej liście.",
+               none="W tym tygodniu brak wyników. Poniedziałkowy e-mail powiadomi, gdy coś się pojawi."),
+}
+
+
+def filter_box(code, lang, t, sector=None):
+    d = dict(FILTER[lang], c=code, path=t["alerts_path"], s=sector[0] if sector else "")
+    return f"<div id='tf' class='tf' data-t='{esc(json.dumps(d, ensure_ascii=False))}'></div>"
+
+
+def notice_url(url, lang):
+    """Avis TED dans la langue de la page."""
+    return (url or "").replace("https://ted.europa.eu/en/", f"https://ted.europa.eu/{lang}/")
+
+
 def head(lang, title, desc, canonical, noindex=False, alternates=None):
     rb = '<meta name="robots" content="noindex">' if noindex else ""
     rb += hreflang_links(alternates)
@@ -274,10 +306,10 @@ def table_relaunch(items, t, lang, limit=250):
         conf = x.get("relaunchConfidence")
         tag = (f"<span class='tag hot'>{t['match_high']}</span>" if conf == "high" else
                f"<span class='tag'>{t['match_medium']}</span>" if conf == "medium" else f"<span class='tag hot'>{t['boamp']}</span>")
-        sec = sector_name(sector_of(x.get("cpv"), x.get("procedureTitle") or x.get("noticeTitle")), lang)
+        sec = sector_of(x.get("cpv"), x.get("procedureTitle") or x.get("noticeTitle"))
         rows.append(f"<tr><td class='num'>{esc(x.get('deadline'))}</td><td>{esc(x.get('buyer'))}</td>"
-                    f"<td><a href='{esc(x.get('url'))}' rel='nofollow noopener' target='_blank'>{esc((x.get('procedureTitle') or x.get('noticeTitle') or '')[:160])}</a><div>{tag}</div></td>"
-                    f"<td>{esc(sec)}</td><td class='num'>{esc(money(x.get('estimatedValue'), x.get('currency')))}</td></tr>")
+                    f"<td><a href='{esc(notice_url(x.get('url'), lang))}' rel='nofollow noopener' target='_blank'>{esc((x.get('procedureTitle') or x.get('noticeTitle') or '')[:160])}</a><div>{tag}</div></td>"
+                    f"<td data-s='{sec[0]}'>{esc(sector_name(sec, lang))}</td><td class='num'>{esc(money(x.get('estimatedValue'), x.get('currency')))}</td></tr>")
     extra = (f"<p class='small'>+{len(items) - limit} — <a href='{ACTOR}'>{esc(t['cta_link'])}</a></p>" if len(items) > limit else "")
     return (f"<div class='card'><table><thead><tr><th>{t['deadline']}</th><th>{t['buyer']}</th><th>{t['proc']}</th><th>{t['sector']}</th>"
             f"<th>{t['value']}</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>{extra}")
@@ -293,10 +325,10 @@ def table_failed(items, t, lang, limit=150):
         more = f" (+{x['n_lots'] - len(x['lots'])} {t['more']})" if x["n_lots"] > len(x["lots"]) else ""
         planned = f" <span class='tag hot'>{t['planned']}</span>" if x["relaunch_planned"] else ""
         zero = f"<div><span class='tag zero'>{esc(ZERO[lang][0])}</span></div>" if "no-rece" in x["reasons"] else ""
-        sec = sector_name(sector_of(x.get("cpv"), x.get("title")), lang)
+        sec = sector_of(x.get("cpv"), x.get("title"))
         rows.append(f"<tr><td class='num'>{esc(x['published'])}</td><td>{esc(x['buyer'])}</td>"
-                    f"<td><a href='{esc(x['url'])}' rel='nofollow noopener' target='_blank'>{esc((x['title'] or '')[:150])}</a>"
-                    f"<div class='small'>{lots}{esc(more)}</div></td><td>{esc(sec)}</td><td class='num'>{esc(money(x['value'], x['currency']))}</td>"
+                    f"<td><a href='{esc(notice_url(x['url'], lang))}' rel='nofollow noopener' target='_blank'>{esc((x['title'] or '')[:150])}</a>"
+                    f"<div class='small'>{lots}{esc(more)}</div></td><td data-s='{sec[0]}'>{esc(sector_name(sec, lang))}</td><td class='num'>{esc(money(x['value'], x['currency']))}</td>"
                     f"<td><span class='tag'>{esc(why)}</span>{planned}{zero}</td></tr>")
     note = f"<p class='small'>{esc(ZERO[lang][1])}</p>" if any("no-rece" in x["reasons"] for x in items[:limit]) else ""
     return note + (f"<div class='card'><table><thead><tr><th>{t['published']}</th><th>{t['buyer']}</th><th>{t['proc']} · {t['lots']}</th><th>{t['sector']}</th>"
@@ -391,8 +423,9 @@ def render_country(out, code, data, today, week, lang, sector=None):
             f"<div class='kpis'><div class='kpi'><b>{len(rel)}</b><span>{esc(t['rel'])}</span></div>"
             f"<div class='kpi'><b>{len(fail)}</b><span>{esc(t['fail'])}</span></div></div>"
             f"<p class='small'>{t['updated']} {today.isoformat()}.</p>"
+            f"{filter_box(code, lang, t, sector)}"
             f"<h2>{esc(t['rel'])}</h2>{table_relaunch(rel, t, lang)}{cta(t)}"
-            f"<h2>{esc(t['fail'])}</h2>{table_failed(fail, t, lang)}" + foot(t, lang))
+            f"<h2>{esc(t['fail'])}</h2>{table_failed(fail, t, lang)}<script defer src='/assets/tender-filter.js'></script>" + foot(t, lang))
     p = out / path / "index.html"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(body, encoding="utf-8")

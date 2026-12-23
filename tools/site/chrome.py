@@ -113,8 +113,8 @@ GLOBE = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fil
 # puis respect du choix fait dans le menu. La bascule automatique ne part que des pages anglaises : une page traduite n'est
 # jamais redirigée vers l'anglais sans choix explicite (sinon Google, qui lit en anglais, ne l'indexerait pas).
 AUTO = """<script>(function(){try{var A=%s,c=document.documentElement.lang,s=null;try{s=localStorage.getItem('jl_lang')}catch(e){}
-if(s){if(s!==c&&A[s])location.replace(A[s]);}else if(c==='en'){var L=navigator.languages||[navigator.language||''];
-for(var i=0;i<L.length;i++){var l=(L[i]||'').slice(0,2).toLowerCase();if(l===c)break;if(A[l]){location.replace(A[l]);break;}}}
+if(s){if(s!==c&&A[s])location.replace(A[s]+location.search+location.hash);}else if(c==='en'){var L=navigator.languages||[navigator.language||''];
+for(var i=0;i<L.length;i++){var l=(L[i]||'').slice(0,2).toLowerCase();if(l===c)break;if(A[l]){location.replace(A[l]+location.search+location.hash);break;}}}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lang]');
 if(a){try{localStorage.setItem('jl_lang',a.getAttribute('data-lang'))}catch(e){}}});}catch(e){}})();</script>"""
 

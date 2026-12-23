@@ -258,6 +258,8 @@ def build():
 <h2>FAQ</h2>{faq}
 <script>
 (function(){{var L={links};var q=function(i){{return document.getElementById(i).value}};
+var u=new URLSearchParams(location.search);['c','s','k'].forEach(function(i){{var v=u.get(i),e=document.getElementById(i);if(!v)return;
+if(e.options&&![].some.call(e.options,function(o){{return o.value===v}}))return;e.value=v.slice(0,200)}});
 document.querySelectorAll('button[data-plan]').forEach(function(b){{b.addEventListener('click',function(){{var base=L[b.dataset.plan];if(!base)return;
 var p=new URLSearchParams();p.set('custom_field_data.country',q('c'));p.set('custom_field_data.sector',q('s'));
 var k=q('k').trim();if(k)p.set('custom_field_data.keywords',k);p.set('custom_field_data.language',q('l'));

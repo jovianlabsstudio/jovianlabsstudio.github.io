@@ -38,7 +38,13 @@ th{font-size:.78rem;color:var(--ink2);font-weight:650;text-transform:uppercase;l
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
 .tag.hot{border-color:var(--gold);color:var(--gold)}.tag.zero{margin-top:4px;background:var(--goldsoft);border-color:var(--gold);color:var(--ink);font-weight:650}.small{font-size:.86rem;color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;color:var(--ink);font-size:.92rem}
-.chips a:hover{border-color:var(--gold)}.cta{background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:18px;margin:32px 0}
+.chips a:hover{border-color:var(--gold)}
+.tf{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:18px 0;min-height:64px}
+.tf input[type=search],.tf select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1rem}
+.tf input[type=search]{flex:1 1 260px;min-width:0}.tf select{flex:0 1 230px;min-width:0}.tf label{white-space:nowrap}.tf .btn{margin:0;font-size:.93rem}
+@media (max-width:700px){.tf select{flex:1 1 100%}}
+[hidden]{display:none!important}
+.cta{background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:18px;margin:32px 0}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 2px;color:var(--ink2)}
 
 /* Boutons */
