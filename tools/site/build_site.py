@@ -129,10 +129,13 @@ def pricing(lang, cfg):
     body = (f'<h1>{esc(t["h1"])}</h1><p class="lede">{esc(t["lede"])}</p>{blocks}'
             f'<h2>{esc(t["custom_h"])}</h2><div class="how"><div><b>{esc(t["custom_k"])}</b><p>{esc(t["custom_t"]).replace("{mail}", mail)}</p></div></div>'
             f'<h2>{esc(t["faq_h"])}</h2>{faq}')
-    ld = {"@context": "https://schema.org", "@type": "Product", "name": "Second-chance tender alerts", "brand": "Jovian Labs",
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": "Second-chance tender alerts",
+          "image": [f"{SITE}/assets/img/home-alerts.jpg"], "brand": {"@type": "Brand", "name": "Jovian Labs"},
           "description": "Weekly email alerts on failed and relaunched public procurement procedures in 16 EU countries.",
-          "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "url": f"{SITE}/alerts/"},
+          "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "url": f"{SITE}/alerts/",
+                      "availability": "https://schema.org/InStock"},
                      {"@type": "Offer", "name": "Pro", "price": "19.00", "priceCurrency": "EUR", "url": f"{SITE}/alerts/",
+                      "availability": "https://schema.org/InStock",
                       "priceSpecification": {"@type": "UnitPriceSpecification", "price": "19.00", "priceCurrency": "EUR",
                                              "unitText": "MONTH", "valueAddedTaxIncluded": False}}]}
     write(PRICING_PATH[lang], shell(lang, PRICING_PATH[lang], t["title"], t["desc"], body, active="pricing", jsonld=ld,
