@@ -40,7 +40,8 @@ class Familles(unittest.TestCase):
         for titre, f in (("ASSURANCE DES DOMMAGES AUX BIENS ET DES RISQUES ANNEXES", "Dommages aux biens"), ("Flotte automobile et auto-missions", "Véhicules"),
                          ("Protection fonctionnelle des agents et des élus", "Protection juridique"), ("Responsabilité civile", "Responsabilité civile"),
                          ("Cyber-risques", "Cyber"), ("Risques statutaires du personnel", "Risques statutaires"), ("Dommages ouvrage", "Construction"),
-                         ("Complémentaire santé", "Santé, prévoyance"), ("Lot n°1", "Autres")):
+                         ("Complémentaire santé", "Santé, prévoyance"), ("Lot n°1", "Autres"),
+                         ("Dommage aux biens - Bris de machine - Tous risques informatiques", "Dommages aux biens"), ("Tous risques informatiques", "Cyber")):
             self.assertEqual(assurance.famille(titre), f, titre)
 
 
@@ -92,7 +93,8 @@ class Nom(unittest.TestCase):
         self.assertEqual(assurance.nom_acheteur(dict(A, nomacheteur="Ville de Bagnols sur Cèze (30)", code_departement=["30"])), "Ville de Bagnols sur Cèze (30)")
 
     def test_un_nom_de_service_est_remplace_par_celui_de_la_collectivite(self):
-        d = json.dumps({"EFORMS": {"efac:Organizations": {"efac:Organization": [{"efac:Company": {"cac:PartyName": {"cbc:Name": {"#text": "Ville d'Épinal"}}}}]}}})
+        noms = ("Tribunal Administratif de Nancy", "Ville d'Épinal")  # le tribunal est parfois cité en premier
+        d = json.dumps({"EFORMS": {"efac:Organizations": {"efac:Organization": [{"efac:Company": {"cac:PartyName": {"cbc:Name": {"#text": n}}}} for n in noms]}}})
         self.assertEqual(assurance.nom_acheteur(dict(A, nomacheteur="Service marchés publics", code_departement=["88"], donnees=d)), "Ville d'Épinal (88)")
 
 

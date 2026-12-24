@@ -28,7 +28,7 @@ RUBRIQUE = 'descripteur_code="20"'
 TOUS_METIERS = ("3,5\u00a0%", "1\u00a0583 sur 45\u00a0533, du 1er mai au 24 décembre 2026")
 FAMILLES = [("Construction", r"dommages?[ -]+ouvrages?|construction|chantier|decennale"),
             ("Expositions", r"exposition|oeuvres? d.art|musee"),
-            ("Cyber", r"cyber|numerique|systeme d.information|informatique"),
+            ("Cyber", r"cyber|numerique|systeme d.information|^(?!.*\bbiens\b).*informatique"),
             ("Dommages aux biens", r"dommages?|multirisque|incendie|\bbiens\b|patrimoine"),
             ("Véhicules", r"flotte|vehicule|automobile|\bauto\b|parc auto|navigation|bateau|maritime|navire"),
             ("Protection juridique", r"protection (juridique|fonctionnelle)"),
@@ -85,7 +85,8 @@ def nom_acheteur(avis):
     if re.match(r"(service|direction|pole|cellule)\b.*(marche|achat|commande)", plain(nom)):
         try:
             orgs = [c for g in find_all(json.loads(avis["donnees"]), "efac:Company") for c in as_list(g)]
-            nom = next((text(n.get("cbc:Name")) for c in orgs[:1] for n in as_list(c.get("cac:PartyName"))), None) or nom
+            noms = [text(n.get("cbc:Name")) or "" for c in orgs for n in as_list(c.get("cac:PartyName"))]
+            nom = next((n for n in noms if n and "tribunal" not in n.lower()), nom)
         except (ValueError, TypeError, KeyError):
             pass
     d = code_departement((avis.get("code_departement") or [None])[0])
