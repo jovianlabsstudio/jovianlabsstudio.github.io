@@ -31,7 +31,7 @@ ul{padding-left:20px}li{margin:3px 0}
 <h1>Microscopy image analysis, with the uncertainty attached</h1>
 <p class="lede">Send microscope images, get a measurement you can file: statistics with confidence intervals, automatic quality
 checks rated green, amber or red, a control image showing exactly what was measured, and a PDF report. No installation, no licence:
-1 USD per image, and a free demo run on synthetic images whose true values are known.</p>
+1 USD per image, 5 USD at most per sample, and a free demo run on synthetic images whose true values are known.</p>
 
 <section class="tool">
 <div>
@@ -41,8 +41,8 @@ checks rated green, amber or red, a control image showing exactly what was measu
 <li>D10, D50, D90 with 95% bootstrap confidence intervals; minimum and maximum Feret diameters</li>
 <li>Share of particles whose smallest dimension is ≤ 100 nm, with its uncertainty, and a <b>meets / not met / borderline</b>
 verdict for criterion (a) of the EU definition (Recommendation 2022/C 229/01)</li>
-<li>Zeiss and Thermo Fisher TIFF files calibrated from their metadata</li>
-<li>Demo accuracy: 580 particles found for 578 present, D50 within +3.7%</li>
+<li>SEM and bright-field TEM images, spheres and nanorods; Zeiss and Thermo Fisher TIFF files calibrated from their metadata</li>
+<li>Free demo: 580 particles measured for 578 present, D50 +1.2%. Real TEM images: 252 of 255 whole particles measured, diameters within 1% of the hand-traced outlines (median)</li>
 </ul>
 <div class="btns">
 <a class="btn primary" href="https://apify.com/jovianlabs/sem-tem-particle-size">Run on Apify</a>
@@ -102,7 +102,7 @@ them, flags mixed magnifications and exports images with a clean scale bar. It r
 <h2>Run it on your images</h2>
 <ol>
 <li>Open a tool on Apify and press <b>Start</b> with an empty image list: the free demo shows the full report on synthetic images.</li>
-<li>Paste direct links to your images (TIFF, PNG or JPG; several fields of view of one sample) and the scale bar length.</li>
+<li>Upload your images or paste direct links (TIFF, PNG or JPG; several fields of view of one sample) and give the scale bar length.</li>
 <li>Get the PDF report, the control image, a CSV of every object and a JSON summary. The same tools are callable from Python,
 from a scheduler and from AI agents through the Apify API and MCP server.</li>
 </ol>
