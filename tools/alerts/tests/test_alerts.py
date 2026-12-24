@@ -54,6 +54,22 @@ class AjoutDesContacts(unittest.TestCase):
         self.assertIsNone(items[0].get("contact"))
 
 
+class PreuveDeRelance(unittest.TestCase):
+    def test_l_e_mail_cite_la_phrase_de_l_avis(self):
+        x = dict(key="R|BOAMP|27-15", kind="relaunch", country="FRA", source="BOAMP", title="Pain", buyer="Commune X", deadline="2027-01-22", published="2027-01-02",
+                 sector="alimentation", confidence="text", url="u", evidence="Le lot n° 1 a été déclaré infructueux.")
+        sub = dict(email="a@b.fr", plan="free", country="FRA", sector="all", keywords="", language="fr")
+        self.assertIn("« Le lot n° 1 a été déclaré infructueux. »", alerts.compose(sub, [x], {}, JOUR)[1])
+
+
+    def test_le_titre_n_est_pas_repete_quand_c_est_lui_la_preuve(self):
+        x = dict(key="R|BOAMP|27-16", kind="relaunch", country="FRA", source="BOAMP", title="Entretien des espaces verts - Relance lot 8", buyer="Commune X",
+                 deadline="2027-01-22", published="2027-01-02", sector="nettoyage-dechets", confidence="text", url="u", evidence="Entretien des espaces verts - Relance lot 8")
+        corps = alerts.compose(dict(email="a@b.fr", plan="free", country="FRA", sector="all", keywords="", language="fr"), [x], {}, JOUR)[1]
+        self.assertEqual(corps.count("Relance lot 8"), 1)
+        self.assertIn(">relance<", corps)
+
+
 class Lieu(unittest.TestCase):
     def test_un_mot_cle_peut_etre_un_departement_ou_une_region(self):
         for mots, attendu in (("gironde", True), ("Nouvelle-Aquitaine", True), ("flotte bretagne, dommages gironde", True), ("Bretagne", False)):

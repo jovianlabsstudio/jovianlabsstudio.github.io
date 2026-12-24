@@ -38,15 +38,15 @@ COUNTRY_FR = {"FRA": "France", "DEU": "Allemagne", "ITA": "Italie", "ESP": "Espa
 T = {
     "fr": dict(subj="Seconde chance · {n} appel(s) relancé(s), {m} échec(s) · {where}",
                subj_none="Seconde chance · rien de nouveau cette semaine · {where}",
-               hello="Voici les nouveautés de la semaine pour {where}.",
-               first=dict(hello='Bienvenue. Voici les 30 derniers jours pour {where} ; ensuite, seulement les nouveautés, chaque lundi.', fail='Procédures infructueuses des 30 derniers jours (aucune offre ou toutes rejetées)', free_more='+ {k} autre(s) appel(s) relancé(s) et {m} procédure(s) infructueuse(s) dans vos critères sur 30 jours.'),
-               rel="Appels d'offres ouverts qui relancent une procédure infructueuse",
+               hello="Voici les nouveautés de la semaine : {where}.",
+               first=dict(hello='Bienvenue. Voici les 30 derniers jours : {where}. Ensuite, seulement les nouveautés, chaque lundi.', fail='Procédures infructueuses des 30 derniers jours (aucune offre ou toutes rejetées)', free_more='+ {k} autre(s) appel(s) relancé(s) et {m} procédure(s) infructueuse(s) dans vos critères sur 30 jours.'),
+               rel="Appels d'offres ouverts qui relancent une procédure infructueuse ou sans suite",
                fail="Procédures infructueuses publiées cette semaine (aucune offre ou toutes rejetées)",
                soon="Toujours ouverts, date limite dans les 14 jours",
                none="Rien de nouveau cette semaine dans vos critères.",
                deadline="Date limite", buyer="Acheteur", proc="Procédure", value="Valeur est.", published="Publié", why="Motif",
                no_rece="aucune offre", all_rej="offres rejetées", high="relance probable", medium="relance possible",
-               text="l'avis mentionne l'infructuosité",
+               text="l'avis mentionne l'infructuosité", again="relance",
                tip=("Une procédure infructueuse peut être relancée, ou passée en procédure négociée sans publication (article "
                     "R2122-2 du code de la commande publique, article 32 de la directive 2014/24/UE) : un fournisseur qui se signale "
                     "tôt auprès de l'acheteur a sa chance."),
@@ -65,7 +65,7 @@ T = {
                soon="Still open, deadline within 14 days",
                none="Nothing new this week for your criteria.",
                deadline="Deadline", buyer="Buyer", proc="Procedure", value="Est. value", published="Published", why="Why",
-               no_rece="no tenders", all_rej="all rejected", high="strong match", medium="likely match", text="notice mentions the failure",
+               no_rece="no tenders", all_rej="all rejected", high="strong match", medium="likely match", text="notice mentions the failure", again="relaunch",
                tip=("Under Directive 2014/24/EU (Article 32), a buyer whose procedure received no suitable tenders may relaunch it or "
                     "negotiate without prior publication: a supplier who contacts the buyer early has a real chance."),
                free_more="+ {k} more relaunched call(s) and {m} failed procedure(s) for your criteria this week.",
@@ -84,7 +84,7 @@ T = {
                none="Diese Woche nichts Neues für Ihre Kriterien.",
                deadline="Frist", buyer="Auftraggeber", proc="Verfahren", value="Gesch. Wert", published="Veröffentlicht", why="Grund",
                no_rece="kein Angebot", all_rej="alle ausgeschlossen", high="sehr wahrscheinlich", medium="wahrscheinlich",
-               text="Bekanntmachung nennt das Scheitern",
+               text="Bekanntmachung nennt das Scheitern", again="Neuausschreibung",
                tip=("Nach Artikel 32 der Richtlinie 2014/24/EU darf ein Auftraggeber, dessen Verfahren keine geeigneten Angebote erhielt, "
                     "neu ausschreiben oder ohne vorherige Bekanntmachung verhandeln: Wer sich früh beim Auftraggeber meldet, hat eine echte Chance."),
                free_more="+ {k} weitere Neuausschreibung(en) und {m} gescheiterte(s) Verfahren für Ihre Kriterien diese Woche.",
@@ -104,7 +104,7 @@ T = {
                none="Nada nuevo esta semana con sus criterios.",
                deadline="Plazo", buyer="Comprador", proc="Procedimiento", value="Valor est.", published="Publicado", why="Motivo",
                no_rece="sin ofertas", all_rej="todas rechazadas", high="coincidencia alta", medium="coincidencia probable",
-               text="el anuncio menciona el fracaso",
+               text="el anuncio menciona el fracaso", again="nueva licitación",
                tip=("Según el artículo 32 de la Directiva 2014/24/UE, un órgano de contratación cuyo procedimiento no recibió ofertas adecuadas "
                     "puede volver a licitar o negociar sin publicación previa: el proveedor que contacta pronto tiene una oportunidad real."),
                free_more="+ {k} licitación(es) relanzada(s) más y {m} procedimiento(s) fallido(s) con sus criterios esta semana.",
@@ -124,7 +124,7 @@ T = {
                none="Niente di nuovo questa settimana per i suoi criteri.",
                deadline="Scadenza", buyer="Stazione appaltante", proc="Procedura", value="Valore stim.", published="Pubblicato", why="Motivo",
                no_rece="nessuna offerta", all_rej="tutte escluse", high="corrispondenza forte", medium="corrispondenza probabile",
-               text="l'avviso cita l'esito negativo",
+               text="l'avviso cita l'esito negativo", again="nuova gara",
                tip=("Secondo l'articolo 32 della direttiva 2014/24/UE, una stazione appaltante la cui procedura non ha ricevuto offerte adeguate "
                     "può ripubblicare la gara o negoziare senza previa pubblicazione: il fornitore che si fa avanti presto ha una possibilità concreta."),
                free_more="+ altre {k} gara/e ripubblicata/e e {m} procedura/e fallita/e per i suoi criteri questa settimana.",
@@ -248,7 +248,11 @@ def buyer_cell(x, contact=False):
 def table_rel(items, t, contact=False):
     rows = []
     for x in items:
-        tag = t.get(x.get("confidence") or "medium", t["medium"])
+        preuve = x.get("evidence")
+        if preuve:  # phrase de l'avis, ou simple mention quand le titre dit déjà « relance »
+            tag = t["again"] if preuve.rstrip(".") in (x.get("title") or "") else f"« {preuve} »"
+        else:
+            tag = t.get(x.get("confidence") or "medium", t["medium"])
         rows.append(f"<tr><td style='{TD};white-space:nowrap'>{esc(x.get('deadline'))}</td><td style='{TD}'>{buyer_cell(x, contact)}</td>"
                     f"<td style='{TD}'><a href='{esc(x.get('url'))}' style='color:#2a2e78'>{esc((x.get('title') or '')[:180])}</a>"
                     f"<div style='font-size:12px;color:#c98f2c'>{esc(tag)}</div></td>"

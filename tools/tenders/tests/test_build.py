@@ -44,6 +44,12 @@ class Tableau(unittest.TestCase):
     def test_le_filtre_de_la_page_trouve_le_departement_et_la_region(self):
         self.assertIn("data-l='Gironde, Nouvelle-Aquitaine'", build.table_failed(collecte([lot(1)])["failed"], build.L["fr"], "fr"))
 
+    def test_la_preuve_de_la_relance_est_citee(self):
+        x = dict(source="BOAMP", noticeId="26-1", buyer="Commune X", procedureTitle="Pain", cpv="15811100", deadline="2027-01-22", department="06", url="u",
+                 relaunchEvidence="La présente consultation fait suite à une première procédure infructueuse.")
+        page = build.table_relaunch([x], build.L["fr"], "fr")
+        self.assertIn("« La présente consultation fait suite à une première procédure infructueuse. »", page)
+
     def test_l_adresse_de_l_acheteur_n_est_pas_sur_la_page_publique(self):
         self.assertNotIn("marches@commune-x.fr", build.table_failed(collecte([lot(1)])["failed"], build.L["fr"], "fr"))
 

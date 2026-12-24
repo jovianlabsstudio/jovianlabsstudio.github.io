@@ -176,7 +176,7 @@ L = {
                cta_link="Failed & Relaunched Public Tenders on Apify", updated="Updated", sources="Sources: TED (EU Publications Office) and BOAMP (DILA, Licence Ouverte). Always check the official notice before acting.",
                nav_all="All countries", alerts_cta="Prefer email? Get the ones for your country and sector every Monday, free or Pro:",
                alerts_link="second-chance tender alerts", alerts_path="/alerts/"),
-    "fr": dict(rel="Appels d'offres ouverts qui relancent une procédure infructueuse", fail="Procédures récentes infructueuses (aucune offre ou toutes rejetées)",
+    "fr": dict(rel="Appels d'offres ouverts qui relancent une procédure infructueuse ou sans suite", fail="Procédures récentes infructueuses (aucune offre ou toutes rejetées)",
                deadline="Date limite", buyer="Acheteur", proc="Procédure", sector="Secteur", value="Valeur est.", why="Motif", notice="Avis",
                published="Publié", lots="Lots", no_rece="aucune offre", all_rej="offres rejetées", relaunch="relance",
                match_high="relance probable", match_medium="relance possible", boamp="mentionne l'infructuosité", open="ouvert",
@@ -331,7 +331,11 @@ def table_relaunch(items, t, lang, limit=250):
     for x in items[:limit]:
         conf = x.get("relaunchConfidence")
         tag = (f"<span class='tag hot'>{t['match_high']}</span>" if conf == "high" else
-               f"<span class='tag'>{t['match_medium']}</span>" if conf == "medium" else f"<span class='tag hot'>{t['boamp']}</span>")
+               f"<span class='tag'>{t['match_medium']}</span>" if conf == "medium" else f"<span class='tag hot'>{t['relaunch']}</span>")
+        preuve = x.get("relaunchEvidence")
+        titre = x.get("procedureTitle") or x.get("noticeTitle") or ""
+        if preuve and preuve.rstrip(".") not in titre:  # la phrase de l'avis qui le dit, sauf si le titre suffit
+            tag += f"<div class='small'>« {esc(preuve)} »</div>"
         sec = sector_of(x.get("cpv"), x.get("procedureTitle") or x.get("noticeTitle"))
         rows.append(f"{ligne(x)}<td class='num'>{esc(x.get('deadline'))}</td><td>{esc(acheteur(x))}</td>"
                     f"<td><a href='{esc(notice_url(x.get('url'), lang))}' rel='nofollow noopener' target='_blank'>{esc((x.get('procedureTitle') or x.get('noticeTitle') or '')[:160])}</a><div>{tag}</div></td>"
@@ -516,7 +520,7 @@ def export_alert_items(out, code, data, today):
                           cpv=x.get("cpv"), sector=sector_of(x.get("cpv"), title)[0], value=x.get("estimatedValue"),
                           currency=x.get("currency"), url=x.get("url"),
                           confidence=x.get("relaunchConfidence") or ("text" if x.get("source") == "BOAMP" else None),
-                          previous=x.get("previousNoticeId"), department=x.get("department"), place=lieu(x.get("department"))))
+                          evidence=x.get("relaunchEvidence"), previous=x.get("previousNoticeId"), department=x.get("department"), place=lieu(x.get("department"))))
     for n in data["failed"]:
         items.append(dict(key=f"F|{n['noticeId']}", kind="failed", country=code, source="TED", title=(n.get("title") or "")[:300],
                           buyer=n.get("buyer"), published=(n.get("published") or "")[:10], cpv=n.get("cpv"),
