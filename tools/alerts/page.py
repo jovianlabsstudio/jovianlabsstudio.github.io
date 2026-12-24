@@ -41,6 +41,8 @@ TXT = {
                ("Procedures that failed this week (contact the buyer early)", "Count only", "All, with reason"),
                ("Deadlines within 14 days", "—", "Yes"),
                ("CSV file attached", "—", "Yes"),
+               ("The buyer's service address, when the notice publishes one", "—", "Yes"),
+               ("First email: the last 30 days", "5 most urgent", "Everything"),
                ("Filters: country, sector, keywords", "Yes", "Yes")],
         sample="A Pro email (Germany, all sectors, real data)", sample_img="/alerts/sample-email-en.png",
         faq=[("Where does the data come from?", "From TED, the EU's official tenders journal, and BOAMP, France's official bulletin. "
@@ -53,7 +55,7 @@ TXT = {
              ("Who handles the payment?", "Polar, our merchant of record, processes the payment and the VAT. Prices exclude VAT, which is added at checkout according to your country; businesses can enter their VAT number there. We never see your card."),
              ("What data do you keep?", "Your email address and your filters, stored by Polar for the subscription; emails are sent "
               "through Resend. Nothing is sold or shared.")],
-        thanks_h1="You are subscribed", thanks=("Your first email arrives next Monday morning. You can change your filters or cancel "
+        thanks_h1="You are subscribed", thanks=("Your first email arrives next Monday morning, with the last 30 days. You can change your filters or cancel "
                                                  "anytime from the link at the bottom of each email."),
     ),
     "fr": dict(
@@ -66,15 +68,17 @@ TXT = {
               "reviennent, avec moins de concurrents, et l'acheteur peut parfois négocier directement. Nous les repérons dans {n} pays "
               "et vous envoyons ceux de votre secteur."),
         stat="Cette semaine : <b>{r}</b> appels ouverts qui relancent une procédure infructueuse et <b>{f}</b> procédures infructueuses sur 30 jours.",
-        country="Pays", sector="Secteur", all="Tous secteurs", keywords="Mots-clés (facultatif, séparés par des virgules)",
-        kw_ph="ex. nettoyage, logiciel", lang="Langue des e-mails", free_btn="Commencer gratuitement", pro_btn="Passer Pro · 19 € HT / mois",
+        country="Pays", sector="Secteur", all="Tous secteurs", keywords="Mots-clés ou lieu (facultatif)",
+        kw_ph="ex. nettoyage, Gironde", lang="Langue des e-mails", free_btn="Commencer gratuitement", pro_btn="Passer Pro · 19 € HT / mois",
         soon="Les abonnements ouvrent dans quelques jours.",
         plans=[("", "Gratuit", "Pro · 19 € HT / mois"),
                ("Appels ouverts qui relancent une procédure infructueuse", "Les 5 plus urgents", "Tous"),
                ("Procédures infructueuses de la semaine (se signaler tôt à l'acheteur)", "Nombre seulement", "Toutes, avec le motif"),
                ("Échéances à 14 jours", "—", "Oui"),
                ("Fichier CSV joint", "—", "Oui"),
-               ("Filtres : pays, secteur, mots-clés", "Oui", "Oui")],
+               ("Adresse de service de l'acheteur, quand l'avis en publie une", "—", "Oui"),
+               ("Premier e-mail : les 30 derniers jours", "Les 5 plus urgents", "Tout"),
+               ("Filtres : pays, secteur, mots-clés, département ou région", "Oui", "Oui")],
         sample="Un e-mail Pro (France · maintenance et réparation, données réelles)", sample_img="/alerts/sample-email.png",
         faq=[("D'où viennent les données ?", "De TED, le journal officiel des marchés de l'UE, et du BOAMP. Les relances sont rapprochées "
               "de la procédure infructueuse du même acheteur (même code CPV, titre proche) ou repérées dans le texte de l'avis."),
@@ -87,7 +91,7 @@ TXT = {
               "jamais votre carte."),
              ("Quelles données gardez-vous ?", "Votre adresse e-mail et vos filtres, conservés par Polar pour l'abonnement ; les e-mails "
               "partent par Resend. Rien n'est vendu ni partagé.")],
-        thanks_h1="Abonnement confirmé", thanks=("Votre premier e-mail arrive lundi matin. Vous pouvez changer vos filtres ou résilier à "
+        thanks_h1="Abonnement confirmé", thanks=("Votre premier e-mail arrive lundi matin, avec les 30 derniers jours. Vous pouvez changer vos filtres ou résilier à "
                                                  "tout moment depuis le lien en bas de chaque e-mail."),
     ),
     "de": dict(
@@ -108,6 +112,8 @@ TXT = {
                ("Diese Woche gescheiterte Verfahren (Auftraggeber früh ansprechen)", "Nur die Anzahl", "Alle, mit Grund"),
                ("Fristen in den nächsten 14 Tagen", "—", "Ja"),
                ("CSV-Datei im Anhang", "—", "Ja"),
+               ("Dienstadresse des Auftraggebers, wenn die Bekanntmachung eine nennt", "—", "Ja"),
+               ("Erste E-Mail: die letzten 30 Tage", "Die 5 dringendsten", "Alles"),
                ("Filter: Land, Branche, Stichwörter", "Ja", "Ja")],
         sample="Eine Pro-E-Mail (Deutschland, alle Branchen, echte Daten)", sample_img="/alerts/sample-email-en.png",
         faq=[("Woher kommen die Daten?", "Aus TED, dem offiziellen Amtsblatt der EU für Ausschreibungen, und dem französischen BOAMP. "
@@ -121,7 +127,7 @@ TXT = {
               "zzgl. MwSt., die beim Bezahlen je nach Land aufgeschlagen wird; Unternehmen können dort ihre USt-IdNr. angeben. Ihre Karte sehen wir nie."),
              ("Welche Daten speichern Sie?", "Ihre E-Mail-Adresse und Ihre Filter, bei Polar für das Abonnement gespeichert; die E-Mails werden "
               "über Resend versendet. Nichts wird verkauft oder weitergegeben.")],
-        thanks_h1="Abonniert", thanks=("Ihre erste E-Mail kommt am nächsten Montagmorgen. Filter ändern oder kündigen können Sie jederzeit "
+        thanks_h1="Abonniert", thanks=("Ihre erste E-Mail kommt am nächsten Montagmorgen, mit den letzten 30 Tagen. Filter ändern oder kündigen können Sie jederzeit "
                                        "über den Link am Ende jeder E-Mail."),
     ),
     "es": dict(
@@ -142,6 +148,8 @@ TXT = {
                ("Procedimientos fallidos de la semana (contactar pronto al comprador)", "Solo el número", "Todos, con el motivo"),
                ("Plazos en los próximos 14 días", "—", "Sí"),
                ("Archivo CSV adjunto", "—", "Sí"),
+               ("Dirección de servicio del comprador, si el anuncio la publica", "—", "Sí"),
+               ("Primer correo: los últimos 30 días", "Las 5 más urgentes", "Todo"),
                ("Filtros: país, sector, palabras clave", "Sí", "Sí")],
         sample="Un correo Pro (Alemania, todos los sectores, datos reales)", sample_img="/alerts/sample-email-en.png",
         faq=[("¿De dónde vienen los datos?", "De TED, el diario oficial de licitaciones de la UE, y del BOAMP francés. Las nuevas licitaciones "
@@ -154,7 +162,7 @@ TXT = {
               "IVA, que se añade al pagar según su país; las empresas pueden indicar allí su número de IVA. Nunca vemos su tarjeta."),
              ("¿Qué datos guardan?", "Su correo y sus filtros, guardados por Polar para la suscripción; los correos se envían con Resend. "
               "Nada se vende ni se comparte.")],
-        thanks_h1="Suscripción confirmada", thanks=("Su primer correo llega el próximo lunes por la mañana. Puede cambiar sus filtros o "
+        thanks_h1="Suscripción confirmada", thanks=("Su primer correo llega el próximo lunes por la mañana, con los últimos 30 días. Puede cambiar sus filtros o "
                                                     "cancelar en cualquier momento desde el enlace al final de cada correo."),
     ),
     "it": dict(
@@ -175,6 +183,8 @@ TXT = {
                ("Procedure fallite della settimana (contattare presto l'ente)", "Solo il numero", "Tutte, con il motivo"),
                ("Scadenze entro 14 giorni", "—", "Sì"),
                ("File CSV allegato", "—", "Sì"),
+               ("Indirizzo di servizio dell'ente, se l'avviso lo pubblica", "—", "Sì"),
+               ("Prima email: gli ultimi 30 giorni", "Le 5 più urgenti", "Tutto"),
                ("Filtri: paese, settore, parole chiave", "Sì", "Sì")],
         sample="Un'email Pro (Germania, tutti i settori, dati reali)", sample_img="/alerts/sample-email-en.png",
         faq=[("Da dove vengono i dati?", "Da TED, la gazzetta ufficiale degli appalti dell'UE, e dal BOAMP francese. Le nuove gare vengono "
@@ -187,7 +197,7 @@ TXT = {
               "IVA esclusa: l'IVA del suo paese si aggiunge al pagamento e le aziende possono indicare lì la partita IVA. Non vediamo mai la sua carta."),
              ("Quali dati conservate?", "Il suo indirizzo email e i suoi filtri, conservati da Polar per l'abbonamento; le email partono tramite "
               "Resend. Nulla viene venduto o condiviso.")],
-        thanks_h1="Iscrizione confermata", thanks=("La prima email arriva lunedì mattina. Può cambiare i filtri o disdire in qualsiasi momento "
+        thanks_h1="Iscrizione confermata", thanks=("La prima email arriva lunedì mattina, con gli ultimi 30 giorni. Può cambiare i filtri o disdire in qualsiasi momento "
                                                    "dal link in fondo a ogni email."),
     ),
 }
@@ -213,7 +223,7 @@ def shell(lang, path, title, desc, body, noindex, alt=None):
             f'<link rel="icon" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css">'
             f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">'
             f'<meta property="og:image" content="{SITE}/alerts/sample-email{"" if lang == "fr" else "-en"}.png">'
-            f'<style>.form{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}}'
+            f'<style>.form{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0;align-items:end}}'
             f'.form label{{display:block;font-size:.86rem;color:var(--ink2);margin-bottom:4px}}'
             f'.form select,.form input{{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}}'
             f'</style></head><body>{site_header(lang, "alerts", alternates)}<main>{body}</main>{site_footer(lang, extra)}</body></html>')

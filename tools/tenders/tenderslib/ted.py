@@ -3,13 +3,15 @@ import json
 import time
 import urllib.request
 
+from .contacts import adresse_service, departement
+
 API = "https://api.ted.europa.eu/v3/notices/search"
 UA = "jovianlabs-failed-tenders/1.0"
 FIELDS = ["publication-number", "publication-date", "buyer-country", "buyer-name", "notice-title", "title-proc",
           "main-classification-proc", "BT-13713-LotResult", "BT-142-LotResult", "BT-144-LotResult",
           "BT-759-LotResult", "BT-760-LotResult", "procurement-relaunch", "identifier-lot", "title-lot",
           "main-classification-lot", "estimated-value-lot", "estimated-value-cur-lot",
-          "estimated-value-proc", "estimated-value-cur-proc"]
+          "estimated-value-proc", "estimated-value-cur-proc", "buyer-country-sub", "buyer-email"]
 REASONS = {
     "no-rece": "No tenders or requests to participate were received",
     "all-rej": "All tenders were rejected",
@@ -20,6 +22,9 @@ REASONS = {
     "no-signed": "Contract not signed",
     "other": "Other reason",
 }
+# Pays où « 0 offre » est souvent rempli par défaut (contrôle du 24 décembre 2026 : lots « toutes les offres rejetées » affichant
+# pourtant 0 offre : Italie 22 sur 43, Portugal 11 sur 45, moins de 13 % ailleurs). On n'y garde que le motif publié.
+ZERO_PAR_DEFAUT = {"ITA", "PRT"}
 
 
 def _post(body, retries=5):
@@ -58,8 +63,19 @@ def _num(x):
         return None
 
 
+def _contact(n):
+    return next(filter(None, map(adresse_service, n.get("buyer-email") or [])), None)
+
+
+def _motifs(reasons):
+    q = f"BT-144-LotResult IN ({' '.join(reasons)})"
+    if "no-rece" in reasons:  # beaucoup d'acheteurs notent « other » pour un lot qui n'a reçu aucune offre
+        q = f"({q} OR (BT-142-LotResult IN (clos-nw) AND BT-759-LotResult=0))"
+    return q
+
+
 def build_query(since, reasons, countries=None, cpv_prefixes=None):
-    q = f"publication-date>={since:%Y%m%d} AND BT-144-LotResult IN ({' '.join(reasons)})"
+    q = f"publication-date>={since:%Y%m%d} AND {_motifs(reasons)}"
     if countries:
         q += f" AND buyer-country IN ({' '.join(countries)})"
     if cpv_prefixes:
@@ -95,6 +111,9 @@ def lots_from_notice(n, keep_reasons=None):
     notice_title = _lang_value(n.get("notice-title"))
     proc_title = _lang_value(n.get("title-proc"))
     buyer = _first(_lang_value(n.get("buyer-name")))
+    pays = _first(n.get("buyer-country"))
+    dep = departement(_first(n.get("buyer-country-sub")))
+    contact = _contact(n)
     out, seen = [], set()
     for k, i in enumerate(closed_idx):
         lid = lot_refs[i] if i < len(lot_refs) else None
@@ -102,12 +121,14 @@ def lots_from_notice(n, keep_reasons=None):
             continue
         seen.add(lid)
         reason = reasons[k] if len(reasons) == len(closed_idx) else (reasons[0] if len(set(reasons)) == 1 else None)
+        if reason in (None, "other") and tenders and tenders[i] == 0 and pays not in ZERO_PAR_DEFAUT:
+            reason = "no-rece"
         if keep_reasons and reason not in keep_reasons:
             continue
         info = lot_info.get(lid, {})
         out.append(dict(
             source="TED",
-            country=_first(n.get("buyer-country")),
+            country=pays,
             buyer=buyer,
             noticeId=pub,
             published=(n.get("publication-date") or "")[:10],
@@ -122,6 +143,8 @@ def lots_from_notice(n, keep_reasons=None):
             reason=REASONS.get(reason, reason),
             tendersReceived=tenders[i] if tenders else None,
             relaunchPlanned=(relaunch[k] if len(relaunch) == len(closed_idx) else None),
+            department=dep,
+            contact=contact,
             url=f"https://ted.europa.eu/en/notice/-/detail/{pub}",
         ))
     return out
@@ -144,14 +167,27 @@ def failed_lots(since, reasons, countries=None, cpv_prefixes=None, page_size=100
         time.sleep(0.3)
 
 
+def contacts(numeros, par_requete=100):
+    """{numéro d'avis: adresse de service de l'acheteur} pour les avis qui en publient une."""
+    out, numeros = {}, sorted(set(numeros))
+    for i in range(0, len(numeros), par_requete):
+        for n in _iterate(f"publication-number IN ({' '.join(numeros[i:i + par_requete])})", ["publication-number", "buyer-email"]):
+            m = _contact(n)
+            if m:
+                out[n["publication-number"]] = m
+    return out
+
+
 # --------------------------------------------------------------------------- relances (toute l'UE)
 import re as _re
 
 _OPEN_FIELDS = ["publication-number", "publication-date", "buyer-country", "buyer-name", "buyer-identifier",
                 "notice-title", "title-proc", "classification-cpv", "main-classification-proc",
-                "deadline-receipt-tender-date-lot", "estimated-value-proc", "estimated-value-cur-proc"]
-_FAILED_FIELDS = ["publication-number", "publication-date", "buyer-identifier", "classification-cpv",
-                  "title-proc", "notice-title"]
+                "deadline-receipt-tender-date-lot", "estimated-value-proc", "estimated-value-cur-proc", "buyer-country-sub",
+                "buyer-email"]
+_FAILED_FIELDS = ["publication-number", "publication-date", "buyer-country", "buyer-identifier", "classification-cpv", "title-proc", "notice-title",
+                  "BT-13713-LotResult", "BT-142-LotResult", "BT-144-LotResult", "BT-759-LotResult", "BT-760-LotResult"]
+_ECHECS = ["no-rece", "all-rej"]
 
 
 def _title_text(n):
@@ -198,7 +234,9 @@ def relaunched_calls(today, countries=None, cpv_prefixes=None, failed_lookback_d
     flt = _filters(countries, cpv_prefixes)
     index = {}
     n_failed = 0
-    for f in _iterate(f"publication-date>={since_fail:%Y%m%d} AND BT-144-LotResult IN (no-rece all-rej){flt}", _FAILED_FIELDS):
+    for f in _iterate(f"publication-date>={since_fail:%Y%m%d} AND {_motifs(_ECHECS)}{flt}", _FAILED_FIELDS):
+        if not lots_from_notice(f, set(_ECHECS)):
+            continue
         n_failed += 1
         entry = (f["publication-date"][:10], f["publication-number"], _tokens(_title_text(f)))
         for b in f.get("buyer-identifier") or []:
@@ -246,5 +284,7 @@ def relaunched_calls(today, countries=None, cpv_prefixes=None, failed_lookback_d
             previousPublished=best[2],
             tendersReceived=None,
             relaunchPlanned=None,
+            department=departement(_first(n.get("buyer-country-sub"))),
+            contact=_contact(n),
             url=f"https://ted.europa.eu/en/notice/-/detail/{pubnum}",
         )

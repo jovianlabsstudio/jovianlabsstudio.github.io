@@ -6,7 +6,8 @@ import time
 import urllib.parse
 import urllib.request
 
-from .eforms import find_all, text
+from .contacts import adresse_service, code_departement
+from .eforms import as_list, find_all, text
 
 API = "https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records"
 UA = "jovianlabs-failed-tenders/1.0"
@@ -40,6 +41,39 @@ def _cpv(donnees):
         return None
     c = find_all(d, "classPrincipale")
     return text(c[0]) if c else None
+
+
+def contact(donnees):
+    """Adresse de service de l'acheteur publiée dans l'avis (jamais celle du tribunal ni celle d'une personne)."""
+    try:
+        d = json.loads(donnees) if isinstance(donnees, str) else (donnees or {})
+    except ValueError:
+        return None
+    if "EFORMS" in d:
+        for groupe in find_all(d, "efac:Organization"):
+            for org in as_list(groupe):
+                c = (org or {}).get("efac:Company") or {}
+                nom = as_list(c.get("cac:PartyName"))
+                if nom and "tribunal" in (text(nom[0].get("cbc:Name")) or "").lower():
+                    continue
+                for k in as_list(c.get("cac:Contact")):
+                    m = adresse_service(text(k.get("cbc:ElectronicMail")))
+                    if m:
+                        return m
+        return None
+    return next(filter(None, (adresse_service(text(m)) for m in find_all(next(iter(d.values()), {}).get("organisme") or {}, "mel"))), None)
+
+
+def contacts(ids, par_requete=50):
+    """{identifiant BOAMP: adresse de service de l'acheteur} pour les avis qui en publient une."""
+    out, ids = {}, sorted(set(ids))
+    for i in range(0, len(ids), par_requete):
+        lot = ", ".join(f'"{x}"' for x in ids[i:i + par_requete])
+        for r in _get({"where": f"idweb in ({lot})", "limit": par_requete, "select": "idweb,donnees"}).get("results") or []:
+            m = contact(r.get("donnees"))
+            if m:
+                out[r["idweb"]] = m
+    return out
 
 
 def relaunched_calls(today=None, cpv_prefixes=None, page_size=100, log=None):
@@ -76,7 +110,8 @@ def relaunched_calls(today=None, cpv_prefixes=None, page_size=100, log=None):
                 relaunchInTitle=any(w in title.lower() for w in ("infructu", "relance")),
                 tendersReceived=None,
                 relaunchPlanned=None,
-                department=(r.get("code_departement") or [None])[0],
+                department=code_departement((r.get("code_departement") or [None])[0]),
+                contact=contact(r.get("donnees")),
                 contractType=(r.get("type_marche") or [None])[0],
                 url=r.get("url_avis"),
             )

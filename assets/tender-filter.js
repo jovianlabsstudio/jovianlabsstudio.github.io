@@ -9,7 +9,7 @@
   }
   var rows = [].map.call(document.querySelectorAll('main .card tbody tr'), function (tr) {
     var c = tr.querySelector('td[data-s]');
-    return { tr: tr, text: norm(tr.textContent), s: c ? c.getAttribute('data-s') : '', name: c ? c.textContent : '', z: !!tr.querySelector('.tag.zero') };
+    return { tr: tr, text: norm(tr.textContent + ' ' + (tr.getAttribute('data-l') || '')), s: c ? c.getAttribute('data-s') : '', name: c ? c.textContent : '', z: !!tr.querySelector('.tag.zero') };
   });
   if (!rows.length) return;
   function el(tag, attrs, text) {

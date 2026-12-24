@@ -16,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from tenderslib import boamp, ted  # noqa: E402
+from tenderslib.contacts import lieu  # noqa: E402
 sys.path.insert(0, str(HERE.parent / "site"))
 from chrome import footer as site_footer, header as site_header, hreflang_links  # noqa: E402
 
@@ -145,7 +146,7 @@ def collect(code, today, days, log):
         if k not in seen:
             seen.add(k)
             relaunch.append(x)
-    failed = list(itertools.islice(ted.failed_lots(since, ["no-rece", "all-rej"], [code], None, log=log), 1500))
+    failed = list(itertools.islice(ted.failed_lots(since, ["no-rece", "all-rej"], [code], None, log=log), 20000))
     # un avis = une ligne (les gros avis pharmaceutiques ont parfois des centaines de lots)
     by_notice = defaultdict(list)
     for f in failed:
@@ -157,7 +158,8 @@ def collect(code, today, days, log):
         notices.append(dict(noticeId=nid, published=f0["published"], buyer=f0["buyer"], title=f0["procedureTitle"] or f0["noticeTitle"],
                             lots=[l["lotTitle"] for l in lots if l.get("lotTitle")][:3], n_lots=len(lots), cpv=f0["cpv"],
                             value=val or None, currency=f0["currency"], reasons=sorted({l["reasonCode"] for l in lots}),
-                            relaunch_planned=any(l.get("relaunchPlanned") for l in lots), url=f0["url"]))
+                            relaunch_planned=any(l.get("relaunchPlanned") for l in lots), url=f0["url"],
+                            department=f0.get("department")))
     relaunch.sort(key=lambda x: x.get("deadline") or "9999")
     notices.sort(key=lambda x: x["published"], reverse=True)
     return dict(relaunch=relaunch, failed=notices, n_failed_lots=len(failed))
@@ -252,11 +254,19 @@ L["en"]["alerts_title"] = "Alerts"
 L["fr"]["alerts_title"] = "Alertes"
 
 
+PLUS_ECHECS = {"en": "+{n} more over 30 days: the first Pro email contains them all.",
+               "fr": "+{n} autres sur 30 jours : le premier e-mail Pro les contient toutes.",
+               "de": "+{n} weitere aus 30 Tagen: Die erste Pro-E-Mail enthält sie alle.",
+               "es": "+{n} más en 30 días: el primer correo Pro los incluye todos.",
+               "it": "+{n} altre in 30 giorni: la prima email Pro le contiene tutte.",
+               "pl": "+{n} kolejnych z 30 dni: pierwszy e-mail Pro zawiera je wszystkie."}
+
+
 FILTER = {  # filtre dans la page (assets/tender-filter.js)
     "en": dict(ph="Word or buyer: cleaning, school, software…", all="All sectors", zero="0 tenders received", n="{n} of {t}",
                mail="Get new ones by email every Monday", empty="No match in this list.",
                none="Nothing matches this week. The Monday email will tell you when something does."),
-    "fr": dict(ph="Mot ou acheteur : nettoyage, école, logiciel…", all="Tous les secteurs", zero="0 offre reçue", n="{n} sur {t}",
+    "fr": dict(ph="Mot, acheteur, département ou région", all="Tous les secteurs", zero="0 offre reçue", n="{n} sur {t}",
                mail="Recevoir les prochains par e-mail, chaque lundi", empty="Aucun résultat dans cette liste.",
                none="Rien ne correspond cette semaine. L'e-mail du lundi vous préviendra dès qu'un avis correspond."),
     "de": dict(ph="Wort oder Auftraggeber: Reinigung, Schule, Software…", all="Alle Branchen", zero="0 Angebote", n="{n} von {t}",
@@ -298,6 +308,17 @@ def foot(t, lang="en"):
     return '</main>' + site_footer(lang, esc(t["sources"])) + '</body></html>'
 
 
+def acheteur(x):
+    """« Commune X (33) » en France ; l'adresse de l'acheteur reste réservée aux alertes Pro et à l'avis officiel."""
+    d = x.get("department")
+    return f"{x.get('buyer') or ''} ({d})" if d else x.get("buyer")
+
+
+def ligne(x):
+    ou = lieu(x.get("department"))
+    return f"<tr data-l='{esc(ou)}'>" if ou else "<tr>"
+
+
 def table_relaunch(items, t, lang, limit=250):
     if not items:
         return f"<p class='small'>{t['none']}</p>"
@@ -307,7 +328,7 @@ def table_relaunch(items, t, lang, limit=250):
         tag = (f"<span class='tag hot'>{t['match_high']}</span>" if conf == "high" else
                f"<span class='tag'>{t['match_medium']}</span>" if conf == "medium" else f"<span class='tag hot'>{t['boamp']}</span>")
         sec = sector_of(x.get("cpv"), x.get("procedureTitle") or x.get("noticeTitle"))
-        rows.append(f"<tr><td class='num'>{esc(x.get('deadline'))}</td><td>{esc(x.get('buyer'))}</td>"
+        rows.append(f"{ligne(x)}<td class='num'>{esc(x.get('deadline'))}</td><td>{esc(acheteur(x))}</td>"
                     f"<td><a href='{esc(notice_url(x.get('url'), lang))}' rel='nofollow noopener' target='_blank'>{esc((x.get('procedureTitle') or x.get('noticeTitle') or '')[:160])}</a><div>{tag}</div></td>"
                     f"<td data-s='{sec[0]}'>{esc(sector_name(sec, lang))}</td><td class='num'>{esc(money(x.get('estimatedValue'), x.get('currency')))}</td></tr>")
     extra = (f"<p class='small'>+{len(items) - limit} — <a href='{ACTOR}'>{esc(t['cta_link'])}</a></p>" if len(items) > limit else "")
@@ -315,7 +336,7 @@ def table_relaunch(items, t, lang, limit=250):
             f"<th>{t['value']}</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>{extra}")
 
 
-def table_failed(items, t, lang, limit=150):
+def table_failed(items, t, lang, limit=250):
     if not items:
         return f"<p class='small'>{t['none']}</p>"
     rows = []
@@ -326,13 +347,14 @@ def table_failed(items, t, lang, limit=150):
         planned = f" <span class='tag hot'>{t['planned']}</span>" if x["relaunch_planned"] else ""
         zero = f"<div><span class='tag zero'>{esc(ZERO[lang][0])}</span></div>" if "no-rece" in x["reasons"] else ""
         sec = sector_of(x.get("cpv"), x.get("title"))
-        rows.append(f"<tr><td class='num'>{esc(x['published'])}</td><td>{esc(x['buyer'])}</td>"
+        rows.append(f"{ligne(x)}<td class='num'>{esc(x['published'])}</td><td>{esc(acheteur(x))}</td>"
                     f"<td><a href='{esc(notice_url(x['url'], lang))}' rel='nofollow noopener' target='_blank'>{esc((x['title'] or '')[:150])}</a>"
                     f"<div class='small'>{lots}{esc(more)}</div></td><td data-s='{sec[0]}'>{esc(sector_name(sec, lang))}</td><td class='num'>{esc(money(x['value'], x['currency']))}</td>"
                     f"<td><span class='tag'>{esc(why)}</span>{planned}{zero}</td></tr>")
     note = f"<p class='small'>{esc(ZERO[lang][1])}</p>" if any("no-rece" in x["reasons"] for x in items[:limit]) else ""
+    extra = (f"<p class='small'><a href='{t['alerts_path']}'>{esc(PLUS_ECHECS[lang].format(n=len(items) - limit))}</a></p>" if len(items) > limit else "")
     return note + (f"<div class='card'><table><thead><tr><th>{t['published']}</th><th>{t['buyer']}</th><th>{t['proc']} · {t['lots']}</th><th>{t['sector']}</th>"
-            f"<th>{t['value']}</th><th>{t['why']}</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
+            f"<th>{t['value']}</th><th>{t['why']}</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>{extra}")
 
 
 def alerts_live():
@@ -480,13 +502,13 @@ def export_alert_items(out, code, data, today):
                           cpv=x.get("cpv"), sector=sector_of(x.get("cpv"), title)[0], value=x.get("estimatedValue"),
                           currency=x.get("currency"), url=x.get("url"),
                           confidence=x.get("relaunchConfidence") or ("text" if x.get("source") == "BOAMP" else None),
-                          previous=x.get("previousNoticeId"), department=x.get("department")))
+                          previous=x.get("previousNoticeId"), department=x.get("department"), place=lieu(x.get("department"))))
     for n in data["failed"]:
         items.append(dict(key=f"F|{n['noticeId']}", kind="failed", country=code, source="TED", title=(n.get("title") or "")[:300],
                           buyer=n.get("buyer"), published=(n.get("published") or "")[:10], cpv=n.get("cpv"),
                           sector=sector_of(n.get("cpv"), n.get("title"))[0], value=n.get("value"), currency=n.get("currency"),
                           url=n.get("url"), reasons=n.get("reasons"), n_lots=n.get("n_lots"), lots=n.get("lots"),
-                          relaunch_planned=n.get("relaunch_planned")))
+                          relaunch_planned=n.get("relaunch_planned"), department=n.get("department"), place=lieu(n.get("department"))))
     d = out / "tools" / "alerts" / "data"
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{code}.json").write_text(json.dumps(dict(date=today.isoformat(), country=code, items=items), ensure_ascii=False))

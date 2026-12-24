@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / "config.json").read_text())
 sys.path.insert(0, str(HERE.parent / "tenders"))
 from build import COUNTRIES, LOCAL, SECTOR_I18N, SECTORS, country_name  # noqa: E402
+from tenderslib import boamp, ted  # noqa: E402
 
 UA = "jovianlabs-alerts/1.0"
 SECTOR_LABEL = {s[0]: (s[1], s[2]) for s in SECTORS}
@@ -38,6 +39,7 @@ T = {
     "fr": dict(subj="Seconde chance · {n} appel(s) relancé(s), {m} échec(s) · {where}",
                subj_none="Seconde chance · rien de nouveau cette semaine · {where}",
                hello="Voici les nouveautés de la semaine pour {where}.",
+               first=dict(hello='Bienvenue. Voici les 30 derniers jours pour {where} ; ensuite, seulement les nouveautés, chaque lundi.', fail='Procédures infructueuses des 30 derniers jours (aucune offre ou toutes rejetées)', free_more='+ {k} autre(s) appel(s) relancé(s) et {m} procédure(s) infructueuse(s) dans vos critères sur 30 jours.'),
                rel="Appels d'offres ouverts qui relancent une procédure infructueuse",
                fail="Procédures infructueuses publiées cette semaine (aucune offre ou toutes rejetées)",
                soon="Toujours ouverts, date limite dans les 14 jours",
@@ -49,7 +51,7 @@ T = {
                     "R2122-2 du code de la commande publique, article 32 de la directive 2014/24/UE) : un fournisseur qui se signale "
                     "tôt auprès de l'acheteur a sa chance."),
                free_more="+ {k} autre(s) appel(s) relancé(s) et {m} procédure(s) infructueuse(s) dans vos critères cette semaine.",
-               upgrade="Recevez la liste complète, les procédures infructueuses et le fichier CSV : passer à l'abonnement Pro",
+               upgrade="Tout recevoir : liste complète, procédures sans offre, adresse de l'acheteur et fichier CSV (abonnement Pro)",
                csv="Le fichier CSV joint contient toutes les lignes.",
                manage="Gérer ou résilier mon abonnement", why_get="Vous recevez cet e-mail car vous êtes abonné aux alertes « seconde chance » de Jovian Labs.",
                daily="Besoin d'un suivi quotidien ou de plusieurs pays ? Notre Actor Apify fait la même recherche à la demande.",
@@ -57,6 +59,7 @@ T = {
     "en": dict(subj="Second chance · {n} relaunched call(s), {m} failure(s) · {where}",
                subj_none="Second chance · nothing new this week · {where}",
                hello="Here is what is new this week for {where}.",
+               first=dict(hello='Welcome. Here are the last 30 days for {where}; after this, only what is new, every Monday.', fail='Procedures that failed in the last 30 days (no tenders or all rejected)', free_more='+ {k} more relaunched call(s) and {m} failed procedure(s) for your criteria over 30 days.'),
                rel="Open calls that relaunch a failed procedure",
                fail="Procedures that failed this week (no tenders or all rejected)",
                soon="Still open, deadline within 14 days",
@@ -66,7 +69,7 @@ T = {
                tip=("Under Directive 2014/24/EU (Article 32), a buyer whose procedure received no suitable tenders may relaunch it or "
                     "negotiate without prior publication: a supplier who contacts the buyer early has a real chance."),
                free_more="+ {k} more relaunched call(s) and {m} failed procedure(s) for your criteria this week.",
-               upgrade="Get the full list, the failed procedures and the CSV file: upgrade to Pro",
+               upgrade="Get everything: full list, failed procedures, the buyer's address and the CSV file (Pro)",
                csv="The attached CSV file contains every row.",
                manage="Manage or cancel my subscription", why_get="You receive this email because you subscribed to the Jovian Labs second-chance alerts.",
                daily="Need daily monitoring or several countries? Our Apify Actor runs the same search on demand.",
@@ -74,6 +77,7 @@ T = {
     "de": dict(subj="Zweite Chance · {n} Neuausschreibung(en), {m} gescheiterte(s) Verfahren · {where}",
                subj_none="Zweite Chance · diese Woche nichts Neues · {where}",
                hello="Das ist neu diese Woche für {where}.",
+               first=dict(hello='Willkommen. Das sind die letzten 30 Tage für {where}; danach kommt jeden Montag nur das Neue.', fail='Gescheiterte Verfahren der letzten 30 Tage (kein Angebot oder alle ausgeschlossen)', free_more='+ {k} weitere Neuausschreibung(en) und {m} gescheiterte(s) Verfahren für Ihre Kriterien in 30 Tagen.'),
                rel="Offene Ausschreibungen nach einem gescheiterten Verfahren",
                fail="Diese Woche gescheiterte Verfahren (kein Angebot oder alle ausgeschlossen)",
                soon="Noch offen, Frist in den nächsten 14 Tagen",
@@ -84,7 +88,7 @@ T = {
                tip=("Nach Artikel 32 der Richtlinie 2014/24/EU darf ein Auftraggeber, dessen Verfahren keine geeigneten Angebote erhielt, "
                     "neu ausschreiben oder ohne vorherige Bekanntmachung verhandeln: Wer sich früh beim Auftraggeber meldet, hat eine echte Chance."),
                free_more="+ {k} weitere Neuausschreibung(en) und {m} gescheiterte(s) Verfahren für Ihre Kriterien diese Woche.",
-               upgrade="Vollständige Liste, gescheiterte Verfahren und CSV-Datei: auf Pro wechseln",
+               upgrade="Alles erhalten: vollständige Liste, gescheiterte Verfahren, Adresse des Auftraggebers und CSV-Datei (Pro)",
                csv="Die angehängte CSV-Datei enthält alle Zeilen.",
                manage="Abonnement verwalten oder kündigen",
                why_get="Sie erhalten diese E-Mail, weil Sie die Second-Chance-Alerts von Jovian Labs abonniert haben.",
@@ -93,6 +97,7 @@ T = {
     "es": dict(subj="Segunda oportunidad · {n} licitación(es) relanzada(s), {m} procedimiento(s) fallido(s) · {where}",
                subj_none="Segunda oportunidad · nada nuevo esta semana · {where}",
                hello="Esto es lo nuevo esta semana para {where}.",
+               first=dict(hello='Le damos la bienvenida. Estos son los últimos 30 días para {where}; después, solo las novedades, cada lunes.', fail='Procedimientos fallidos de los últimos 30 días (sin ofertas o todas rechazadas)', free_more='+ {k} licitación(es) relanzada(s) más y {m} procedimiento(s) fallido(s) con sus criterios en 30 días.'),
                rel="Licitaciones abiertas que relanzan un procedimiento fallido",
                fail="Procedimientos que fracasaron esta semana (sin ofertas o todas rechazadas)",
                soon="Aún abiertas, plazo en los próximos 14 días",
@@ -103,7 +108,7 @@ T = {
                tip=("Según el artículo 32 de la Directiva 2014/24/UE, un órgano de contratación cuyo procedimiento no recibió ofertas adecuadas "
                     "puede volver a licitar o negociar sin publicación previa: el proveedor que contacta pronto tiene una oportunidad real."),
                free_more="+ {k} licitación(es) relanzada(s) más y {m} procedimiento(s) fallido(s) con sus criterios esta semana.",
-               upgrade="Lista completa, procedimientos fallidos y archivo CSV: pase a Pro",
+               upgrade="Recibirlo todo: lista completa, procedimientos desiertos, dirección del comprador y archivo CSV (Pro)",
                csv="El archivo CSV adjunto contiene todas las filas.",
                manage="Gestionar o cancelar mi suscripción",
                why_get="Recibe este correo porque se suscribió a las alertas de segunda oportunidad de Jovian Labs.",
@@ -112,6 +117,7 @@ T = {
     "it": dict(subj="Seconda possibilità · {n} gara/e ripubblicata/e, {m} procedura/e fallita/e · {where}",
                subj_none="Seconda possibilità · niente di nuovo questa settimana · {where}",
                hello="Ecco le novità della settimana per {where}.",
+               first=dict(hello='Le diamo il benvenuto. Ecco gli ultimi 30 giorni per {where}; poi solo le novità, ogni lunedì.', fail='Procedure fallite degli ultimi 30 giorni (nessuna offerta o tutte escluse)', free_more='+ altre {k} gara/e ripubblicata/e e {m} procedura/e fallita/e per i suoi criteri in 30 giorni.'),
                rel="Gare aperte che ripropongono una procedura fallita",
                fail="Procedure fallite questa settimana (nessuna offerta o tutte escluse)",
                soon="Ancora aperte, scadenza entro 14 giorni",
@@ -122,7 +128,7 @@ T = {
                tip=("Secondo l'articolo 32 della direttiva 2014/24/UE, una stazione appaltante la cui procedura non ha ricevuto offerte adeguate "
                     "può ripubblicare la gara o negoziare senza previa pubblicazione: il fornitore che si fa avanti presto ha una possibilità concreta."),
                free_more="+ altre {k} gara/e ripubblicata/e e {m} procedura/e fallita/e per i suoi criteri questa settimana.",
-               upgrade="Elenco completo, procedure fallite e file CSV: passi a Pro",
+               upgrade="Ricevere tutto: elenco completo, procedure deserte, indirizzo dell'ente e file CSV (Pro)",
                csv="Il file CSV allegato contiene tutte le righe.",
                manage="Gestisci o disdici l'abbonamento",
                why_get="Riceve questa email perché si è iscritto agli avvisi «seconda possibilità» di Jovian Labs.",
@@ -160,6 +166,26 @@ def is_new(item, seen, today):
     return (item.get("published") or "") >= (today - dt.timedelta(days=7)).isoformat()
 
 
+def add_contacts(items, ted, boamp):
+    """Ajoute l'adresse de service de l'acheteur, lue dans l'avis officiel au moment de l'envoi : elle ne figure pas dans les
+    données du dépôt, qui sont publiques. Une panne de la source laisse seulement la case vide."""
+    for source, chercher in (("TED", ted), ("BOAMP", boamp)):
+        mine = {x["key"].rsplit("|", 1)[-1]: x for x in items if x.get("source") == source}
+        try:
+            trouves = chercher(sorted(mine)) if mine else {}
+        except Exception as e:  # noqa: BLE001
+            print(f"contacts {source}: {e}")
+            continue
+        for numero, mel in trouves.items():
+            if numero in mine:
+                mine[numero]["contact"] = mel
+
+
+def is_first(started, today):
+    """Abonné depuis moins d'une semaine : son premier e-mail contient tout ce qui est encore dans les données (30 jours)."""
+    return bool(started) and started[:10] >= (today - dt.timedelta(days=7)).isoformat()
+
+
 def matches(item, sub):
     if item["country"] != sub["country"]:
         return False
@@ -169,7 +195,8 @@ def matches(item, sub):
     # se trouver dans le titre, l'acheteur ou les lots, sans tenir compte des accents
     kws = [plain(k).split() for k in (sub.get("keywords") or "").split(",") if k.strip()]
     if kws:
-        text = plain(" ".join([item.get("title") or "", item.get("buyer") or "", *map(str, item.get("lots") or [])]))
+        # « place » : département et région de l'acheteur (France), pour un mot-clé comme « Gironde » ou « nettoyage Occitanie »
+        text = plain(" ".join([item.get("title") or "", item.get("buyer") or "", item.get("place") or "", *map(str, item.get("lots") or [])]))
         return any(all(w in text for w in k) for k in kws)
     return True
 
@@ -210,11 +237,19 @@ TD = "padding:7px 8px;border-bottom:1px solid #e4e2da;vertical-align:top;font-si
 TH = "padding:7px 8px;border-bottom:2px solid #e4e2da;text-align:left;font-size:12px;color:#55566e;text-transform:uppercase"
 
 
-def table_rel(items, t):
+def buyer_cell(x, contact=False):
+    """Acheteur et département ; l'adresse de service publiée dans l'avis seulement dans l'offre Pro."""
+    dep = f" ({x['department']})" if x.get("department") else ""
+    mail = (f"<div style='font-size:12px'><a href='mailto:{esc(x['contact'])}' style='color:#2a2e78'>{esc(x['contact'])}</a></div>"
+            if contact and x.get("contact") else "")
+    return esc((x.get("buyer") or "") + dep) + mail
+
+
+def table_rel(items, t, contact=False):
     rows = []
     for x in items:
         tag = t.get(x.get("confidence") or "medium", t["medium"])
-        rows.append(f"<tr><td style='{TD};white-space:nowrap'>{esc(x.get('deadline'))}</td><td style='{TD}'>{esc(x.get('buyer'))}</td>"
+        rows.append(f"<tr><td style='{TD};white-space:nowrap'>{esc(x.get('deadline'))}</td><td style='{TD}'>{buyer_cell(x, contact)}</td>"
                     f"<td style='{TD}'><a href='{esc(x.get('url'))}' style='color:#2a2e78'>{esc((x.get('title') or '')[:180])}</a>"
                     f"<div style='font-size:12px;color:#c98f2c'>{esc(tag)}</div></td>"
                     f"<td style='{TD};white-space:nowrap'>{esc(money(x.get('value'), x.get('currency')))}</td></tr>")
@@ -222,11 +257,11 @@ def table_rel(items, t):
             f"<th style='{TH}'>{t['proc']}</th><th style='{TH}'>{t['value']}</th></tr>{''.join(rows)}</table>")
 
 
-def table_fail(items, t):
+def table_fail(items, t, contact=False):
     rows = []
     for x in items:
         why = ", ".join(t.get(r.replace("-", "_"), r) for r in (x.get("reasons") or []))
-        rows.append(f"<tr><td style='{TD};white-space:nowrap'>{esc(x.get('published'))}</td><td style='{TD}'>{esc(x.get('buyer'))}</td>"
+        rows.append(f"<tr><td style='{TD};white-space:nowrap'>{esc(x.get('published'))}</td><td style='{TD}'>{buyer_cell(x, contact)}</td>"
                     f"<td style='{TD}'><a href='{esc(x.get('url'))}' style='color:#2a2e78'>{esc((x.get('title') or '')[:180])}</a></td>"
                     f"<td style='{TD}'>{esc(why)}</td></tr>")
     return (f"<table style='border-collapse:collapse;width:100%'><tr><th style='{TH}'>{t['published']}</th><th style='{TH}'>{t['buyer']}</th>"
@@ -237,24 +272,25 @@ def csv_attachment(rel, fail):
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["type", "country", "deadline", "published", "buyer", "title", "cpv", "sector", "estimated_value", "currency",
-                "match", "reasons", "url"])
+                "match", "reasons", "url", "department", "buyer_contact"])
     for x in rel:
         w.writerow(["relaunch", x["country"], x.get("deadline"), x.get("published"), x.get("buyer"), x.get("title"), x.get("cpv"),
-                    x.get("sector"), x.get("value"), x.get("currency"), x.get("confidence"), "", x.get("url")])
+                    x.get("sector"), x.get("value"), x.get("currency"), x.get("confidence"), "", x.get("url"),
+                    x.get("department"), x.get("contact")])
     for x in fail:
         w.writerow(["failed", x["country"], "", x.get("published"), x.get("buyer"), x.get("title"), x.get("cpv"), x.get("sector"),
-                    x.get("value"), x.get("currency"), "", " ".join(x.get("reasons") or []), x.get("url")])
+                    x.get("value"), x.get("currency"), "", " ".join(x.get("reasons") or []), x.get("url"), x.get("department"), x.get("contact")])
     return buf.getvalue().encode("utf-8-sig")
 
 
 def compose(sub, items, seen, today):
     """Renvoie (sujet, html, texte, pièce jointe CSV ou None) pour un abonné."""
     lang = sub.get("language") if sub.get("language") in T else default_language(sub["country"])
-    t = T[lang]
+    t = dict(T[lang], **T[lang]["first"]) if sub.get("first") else T[lang]
     tomorrow = (today + dt.timedelta(days=1)).isoformat()
     # un appel qui se clôt aujourd'hui n'est plus utile : on garde les dates limites à partir de demain
     mine = [x for x in items if matches(x, sub) and (x["kind"] != "relaunch" or (x.get("deadline") or "9999") >= tomorrow)]
-    new = [x for x in mine if is_new(x, seen, today)]
+    new = mine if sub.get("first") else [x for x in mine if is_new(x, seen, today)]
     rel = sorted([x for x in new if x["kind"] == "relaunch"], key=lambda x: x.get("deadline") or "9999")
     fail = sorted([x for x in new if x["kind"] == "failed"], key=lambda x: x.get("published") or "", reverse=True)
     soon_limit = (today + dt.timedelta(days=14)).isoformat()
@@ -268,11 +304,11 @@ def compose(sub, items, seen, today):
         parts.append(f"<p style='color:#55566e'>{t['none']}</p>")
     shown_rel = rel if pro else rel[:CFG["free_top"]]
     if shown_rel:
-        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['rel']} ({len(rel)})</h3>" + table_rel(shown_rel, t))
+        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['rel']} ({len(rel)})</h3>" + table_rel(shown_rel, t, pro))
     if pro and fail:
-        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['fail']} ({len(fail)})</h3>" + table_fail(fail[:150], t))
+        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['fail']} ({len(fail)})</h3>" + table_fail(fail[:150], t, True))
     if pro and soon:
-        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['soon']}</h3>" + table_rel(soon, t))
+        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['soon']}</h3>" + table_rel(soon, t, True))
     if not pro:
         more_rel = max(0, len(rel) - len(shown_rel))
         if more_rel or fail:
@@ -316,7 +352,7 @@ def checkout_link(plan, sub):
 
 
 # --------------------------------------------------------------------------- abonnés (Polar) et envoi (Resend)
-def polar_subscribers(token):
+def polar_subscribers(token, today):
     plan_of = {v: k for k, v in CFG["products"].items() if v}
     f = CFG["custom_fields"]
     subs, page = [], 1
@@ -335,7 +371,8 @@ def polar_subscribers(token):
             if not email or country not in COUNTRIES:
                 continue
             subs.append(dict(email=email, plan=plan_of[pid], country=country, sector=cf.get(f["sector"]) or "all",
-                             keywords=cf.get(f["keywords"]) or "", language=cf.get(f["language"]) or ""))
+                             keywords=cf.get(f["keywords"]) or "", language=cf.get(f["language"]) or "",
+                             first=is_first(s.get("started_at") or s.get("created_at"), today)))
         if page >= (d.get("pagination") or {}).get("max_page", 1):
             break
         page += 1
@@ -371,7 +408,7 @@ def main():
                    keywords=a.keywords, language=a.lang)
         subject, body, text, att, n, m = compose(sub, items, seen, today)
         if a.preview:
-            out = HERE / "preview"
+            out = HERE / "preview"  # sans les adresses des acheteurs (cherchées seulement pour un envoi réel)
             out.mkdir(exist_ok=True)
             p = out / f"{sub['country']}_{sub['sector']}_{sub['plan']}.html"
             p.write_text(f"<!doctype html><meta charset='utf-8'><title>{esc(subject)}</title>{body}", encoding="utf-8")
@@ -386,8 +423,11 @@ def main():
     if not key or not token:
         print("RESEND_API_KEY or POLAR_TOKEN missing: nothing sent.")
         return
-    subs = polar_subscribers(token)
+    subs = polar_subscribers(token, today)
     print(f"{len(subs)} active subscriber(s)")
+    pros = [s for s in subs if s["plan"] == "pro"]
+    if pros:
+        add_contacts([x for x in items if any(matches(x, s) for s in pros)], ted=ted.contacts, boamp=boamp.contacts)
     sent = 0
     for sub in subs:
         if sent >= CFG["daily_send_cap"]:

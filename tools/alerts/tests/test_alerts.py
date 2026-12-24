@@ -1,0 +1,85 @@
+"""python3 -m unittest discover -s tools/alerts/tests   (sans réseau, aucun envoi)"""
+import csv
+import datetime as dt
+import io
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import alerts  # noqa: E402
+
+JOUR = dt.date(2027, 1, 4)
+ECHEC = dict(key="F|1", kind="failed", country="FRA", source="TED", title="Assurances de la commune", buyer="Commune X", published="2027-01-02",
+             cpv="66510000", sector="assurance-finance", value=None, currency=None, url="https://ted.europa.eu/en/notice/-/detail/1-2027",
+             reasons=["no-rece"], lots=["Dommages aux biens"], department="33", contact="marches@commune-x.fr",
+             place="Gironde, Nouvelle-Aquitaine")
+
+
+def courriel(plan):
+    sub = dict(email="a@b.fr", plan=plan, country="FRA", sector="assurance-finance", keywords="", language="fr")
+    return alerts.compose(sub, [ECHEC], {"autre": "2026-12-28"}, JOUR)
+
+
+class ContactAcheteur(unittest.TestCase):
+    def test_pro_donne_l_adresse_de_service_et_le_departement(self):
+        _, corps, _, _, _, _ = courriel("pro")
+        self.assertIn("marches@commune-x.fr", corps)
+        self.assertIn("Commune X (33)", corps)
+
+    def test_le_gratuit_annonce_le_nombre_sans_le_contact(self):
+        _, corps, texte, _, _, _ = courriel("free")
+        self.assertNotIn("marches@commune-x.fr", corps + texte)
+        self.assertIn("1 procédure(s) infructueuse(s)", corps)
+
+    def test_le_csv_a_les_deux_colonnes(self):
+        piece = courriel("pro")[3].decode("utf-8-sig")
+        ligne = next(csv.DictReader(io.StringIO(piece)))
+        self.assertEqual((ligne["department"], ligne["buyer_contact"]), ("33", "marches@commune-x.fr"))
+
+
+class AjoutDesContacts(unittest.TestCase):
+    def test_chaque_source_est_interrogee_avec_ses_propres_numeros(self):
+        items = [dict(key="F|1-2027", source="TED", url="https://ted.europa.eu/en/notice/-/detail/1-2027"),
+                 dict(key="R|TED|2-2027", source="TED", url="https://ted.europa.eu/en/notice/-/detail/2-2027"),
+                 dict(key="R|BOAMP|27-15", source="BOAMP", url="https://www.boamp.fr/pages/avis/?q=idweb:27-15")]
+        alerts.add_contacts(items, ted=lambda n: {"1-2027": "a@x.fr"} if n == ["1-2027", "2-2027"] else {}, boamp=lambda n: {"27-15": "b@y.fr"} if n == ["27-15"] else {})
+        self.assertEqual([x.get("contact") for x in items], ["a@x.fr", None, "b@y.fr"])
+
+    def test_une_panne_des_sources_n_empeche_pas_l_envoi(self):
+        def panne(n):
+            raise RuntimeError("TED API error")
+        items = [dict(key="F|1-2027", source="TED")]
+        alerts.add_contacts(items, ted=panne, boamp=panne)
+        self.assertIsNone(items[0].get("contact"))
+
+
+class Lieu(unittest.TestCase):
+    def test_un_mot_cle_peut_etre_un_departement_ou_une_region(self):
+        for mots, attendu in (("gironde", True), ("Nouvelle-Aquitaine", True), ("flotte bretagne, dommages gironde", True), ("Bretagne", False)):
+            self.assertEqual(alerts.matches(ECHEC, dict(country="FRA", sector="all", keywords=mots)), attendu, mots)
+
+
+class PremierEnvoi(unittest.TestCase):
+    def test_un_nouvel_abonne_recoit_les_30_derniers_jours(self):
+        sub = dict(email="a@b.fr", plan="pro", country="FRA", sector="all", keywords="", language="fr")
+        deja = {"F|1": "2026-12-28"}
+        self.assertEqual(alerts.compose(sub, [ECHEC], deja, JOUR)[5], 0)
+        self.assertEqual(alerts.compose(dict(sub, first=True), [ECHEC], deja, JOUR)[5], 1)
+
+    def test_le_premier_envoi_parle_de_30_jours_dans_chaque_langue(self):
+        semaine = dict(fr="cette semaine", en="this week", de="diese Woche", es="esta semana", it="questa settimana")
+        for lang, mot in semaine.items():
+            for plan in ("free", "pro"):
+                sub = dict(email="a@b.fr", plan=plan, country="FRA", sector="all", keywords="", language=lang, first=True)
+                corps = alerts.compose(sub, [ECHEC], {}, JOUR)[1]
+                self.assertNotIn(mot, corps, (lang, plan))
+                self.assertIn("30", corps, (lang, plan))
+
+    def test_nouvel_abonne_depuis_moins_de_sept_jours(self):
+        self.assertEqual([alerts.is_first(d, JOUR) for d in ("2026-12-30T10:00:00Z", "2026-12-28T09:00:00Z", "2026-12-20T10:00:00Z", None, "")],
+                         [True, True, False, False, False])
+
+
+if __name__ == "__main__":
+    unittest.main()
