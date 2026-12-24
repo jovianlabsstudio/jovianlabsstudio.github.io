@@ -42,9 +42,10 @@ ASIA = ("ja", "zh", "ko")
 COST = ("What does it cost?", "1 US dollar per image, never more than 5 US dollars per sample (one run, up to 50 images), billed by "
         "Apify. The demo on synthetic images is free, and Apify's Free plan includes 5 US dollars of usage every month, without a "
         "card, which covers one sample.")
-SEND = ("How do I send my images, and who can see them?", "Click Upload in the form to pick files on your computer, or paste direct "
-        "links. Uploaded files are stored in your own Apify account, your run reads them there, and you can delete them at any "
-        "time. We do not receive a copy.")
+SEND = ("How do I send my images, and who can see them?", "Click Upload new files in the form to pick files on your computer, or "
+        "paste direct links. Uploaded files stay private in your own Apify account: to let the tool read them, paste their storage ID "
+        "(the code after key-value-stores/ in the links) in the next field. It can read that storage and nothing else. You can delete "
+        "the files at any time, and we do not receive a copy.")
 PSDI = '<a href="https://data-collections.psdi.ac.uk/records/sgvf0-j3g53">PSDI sgvf0-j3g53</a>'
 CCBY = '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
 TEM_PDF = "/metrology/examples/tem-gold-spheres-report.pdf"
