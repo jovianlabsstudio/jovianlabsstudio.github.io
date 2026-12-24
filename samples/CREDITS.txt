@@ -1,0 +1,11 @@
+Sample images for the Jovian Labs metrology tools
+
+tem-gold-spheres.jpg, tem-gold-nanorods.jpg
+  Real bright-field TEM images of gold nanoparticles (scale bar 100 nm).
+  Authors: Andrew Stewart and Natalia Da Silva De Sa; experimental images from Professor Lee Cronin, University of Glasgow.
+  Source: https://data-collections.psdi.ac.uk/records/sgvf0-j3g53 (version 2), files val/L1-1-D.png and val/L2-3-B.png
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+  Changes: reduced to half size and converted to JPEG.
+
+sem-particles-*.jpg (scale bar 200 nm), polished-section-*.jpg (100 um), nanofibers-*.jpg (5000 nm)
+  Synthetic images made by Jovian Labs, with known sizes. Free to reuse.
