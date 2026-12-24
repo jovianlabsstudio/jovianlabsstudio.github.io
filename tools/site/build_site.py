@@ -117,7 +117,7 @@ def pricing(lang, cfg):
     def plan(spec, href, best=False, primary=False):
         k, name, amt, per, items, btn = spec
         return (f'<div class="plan{" best" if best else ""}"><div class="k">{esc(k)}</div><h3>{esc(name)}</h3><div class="amt">{esc(amt)}</div>'
-                f'<div class="per">{esc(per)}</div><ul>{"".join(f"<li>{esc(i)}</li>" for i in items)}</ul>'
+                f'<div class="per">{esc(per).replace(" · ", "&nbsp;· ")}</div><ul>{"".join(f"<li>{esc(i)}</li>" for i in items)}</ul>'
                 f'<p><a class="btn{" pro" if primary else ""}" href="{href}">{esc(btn)}</a></p></div>')
     alerts_block = (f'<h2>{esc(t["s_alerts"])}</h2><div class="plans">{plan(t["free"], free)}{plan(t["pro"], pro, True, True)}'
                     f'{plan(t["api"], APIFY["tenders"])}</div><p class="small">{t["note"].format(alerts=route("alerts", lang))}</p>')

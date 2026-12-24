@@ -38,6 +38,12 @@ def page(path, title, desc, body, lang="en", jsonld=None, alt=None, head="", foo
 
 
 ASIA = ("ja", "zh", "ko")
+COST = ("What does it cost?", "1 US dollar per image, never more than 5 US dollars per sample (one run, up to 50 images), billed by "
+        "Apify. The demo on synthetic images is free, and Apify's Free plan includes 5 US dollars of usage every month, without a "
+        "card, which covers one sample.")
+SEND = ("How do I send my images, and who can see them?", "Click Upload in the form to pick files on your computer, or paste direct "
+        "links. Uploaded files are stored in your own Apify account, your run reads them there, and you can delete them at any "
+        "time. We do not receive a copy.")
 SUB = {"hub": "", "ps": "particle-size/", "po": "porosity/", "fi": "fiber-diameter/"}
 
 
@@ -49,7 +55,7 @@ def app_ld(name, desc, url, apify):
     return {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": name, "description": desc,
             "url": url, "applicationCategory": "ScientificApplication", "operatingSystem": "Web",
             "offers": {"@type": "Offer", "price": "1.00", "priceCurrency": "USD",
-                       "description": "per image analysed; demo runs are free"},
+                       "description": "per image, at most 5 USD per sample; demo runs are free"},
             "sameAs": [apify], "publisher": {"@type": "Organization", "name": "Jovian Labs", "url": f"{SITE}/"}}
 
 
@@ -119,7 +125,7 @@ report. Write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>"""
         ("Is the nanomaterial verdict a regulatory determination?", "No. It screens criterion (a) of the EU definition on the particles "
          "measured, with its uncertainty. It does not assess the volume specific surface area, dimensions below 1 nm or the thickness "
          "of platelets lying flat."),
-        ("What does it cost?", "1 US dollar per image analysed, billed by Apify. Demo runs on synthetic images are free."),
+        SEND, COST,
     ]
     body = f"""<h1>SEM/TEM particle size analysis with EU nanomaterial screening</h1>
 <p class="lede">Turn electron microscope images into a particle size distribution report in about ten seconds per image:
@@ -153,7 +159,7 @@ style="max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line
 image list: it analyses three synthetic images and compares the result with the truth.</p></div>"""
     urls.append(page("metrology/particle-size/", "SEM/TEM particle size analysis online, with EU nanomaterial screening | Jovian Labs",
                      "Upload SEM or TEM images and get D10/D50/D90 with 95% confidence intervals, Feret diameters, quality checks, "
-                     "a PDF report and an EU nanomaterial definition screening. 1 USD per image, free demo.",
+                     "a PDF report and an EU nanomaterial definition screening. 1 USD per image, 5 USD max per sample, free demo.",
                      body, jsonld=[app_ld("SEM/TEM Particle Size & Nanomaterial Screening",
                                           "Particle size distribution and EU nanomaterial screening from electron microscope images.",
                                           f"{SITE}/metrology/particle-size/", APIFY_PS), faq_ld(faq)], alt=alt_for("ps")))
@@ -170,7 +176,7 @@ image list: it analyses three synthetic images and compares the result with the 
          "process; typing on a 2D section is indicative."),
         ("What about mounting resin and uneven lighting?", "Large dark regions touching the field border are excluded from the material, "
          "and uneven illumination is corrected before thresholding."),
-        ("What does it cost?", "1 US dollar per image analysed, billed by Apify. Demo runs on synthetic sections are free."),
+        SEND, COST,
     ]
     body = f"""<h1>Porosity analysis of polished cross-sections</h1>
 <p class="lede">For metal additive manufacturing, castings, sintered parts and thermal spray coatings: upload micrographs of a
@@ -219,7 +225,7 @@ smearing) are not detected automatically; a 2D section does not give volume poro
         ("How does it compare with DiameterJ or manual ImageJ measurements?", "It uses the same idea as DiameterJ (fiber axis and "
          "local width) but measures the width on the grey-level profile instead of a binary mask, weights by length, and gives a "
          "confidence interval from a bootstrap over fiber segments. No installation is needed."),
-        ("What does it cost?", "1 US dollar per image analysed, billed by Apify. Demo runs on synthetic images are free."),
+        SEND, COST,
     ]
     body = f"""<h1>Fiber diameter analysis from SEM images</h1>
 <p class="lede">For electrospun nanofiber mats, filter media, nonwovens and scaffolds: upload SEM images and get the length-weighted
@@ -245,7 +251,7 @@ style="max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line
 <h2>Questions</h2>{faq_html(faq)}"""
     urls.append(page("metrology/fiber-diameter/", "Fiber diameter analysis online from SEM images (electrospinning) | Jovian Labs",
                      "Measure nanofiber diameters from SEM images: length-weighted mean with 95% confidence interval, D10/D50/D90, "
-                     "beads and alignment, measured like a CD-SEM line width. 1 USD per image, free demo.",
+                     "beads and alignment, measured like a CD-SEM line width. 1 USD per image, 5 USD max per sample, free demo.",
                      body, jsonld=[app_ld("Fiber Diameter Analyzer for SEM",
                                           "Fiber diameter distribution, beads and alignment from SEM images of fiber mats.",
                                           f"{SITE}/metrology/fiber-diameter/", APIFY_FI), faq_ld(faq)], alt=alt_for("fi")))
@@ -326,7 +332,7 @@ question; a result of 95% with an interval from 91% to 98% does.</li>
 lying flat (their thickness is not seen) all make a material look less “nano” than it is.</li></ul>
 <div class="cta"><b>Screen your images</b><p class="small">The <a href="/metrology/particle-size/">particle size tool</a> reports
 the share of particles at or below 100 nm, its uncertainty and a meets / not met / borderline verdict, with a PDF report.
-1 USD per image, free demo.</p></div>
+1 USD per image, 5 USD max per sample, free demo.</p></div>
 <p class="small">Version française : <a href="/metrologie/definition-nanomateriau-ue/">la définition européenne des nanomatériaux</a>.</p>"""
     urls.append(page(alt["en"], "EU nanomaterial definition (2022) explained, and how to screen with SEM/TEM | Jovian Labs",
                      "What Commission Recommendation 2022/C 229/01 says (50% of particles by number with a dimension of 1–100 nm), "
