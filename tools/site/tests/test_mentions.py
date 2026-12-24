@@ -1,4 +1,5 @@
 """Page des mentions légales : complète ou absente, jamais à moitié remplie."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -24,6 +25,18 @@ class Mentions(unittest.TestCase):
         if not (build_site.ROOT / "tools/site/editeur.json").exists():
             self.assertFalse((build_site.ROOT / "mentions-legales").exists())
             self.assertNotIn("mentions-legales", build_site.footer("fr"))
+
+    def test_page_publiee_complete_et_hors_des_moteurs(self):
+        fiche = build_site.ROOT / "tools/site/editeur.json"
+        if not fiche.exists():
+            self.skipTest("pas de fiche")
+        t = (build_site.ROOT / "mentions-legales/index.html").read_text(encoding="utf-8")
+        for v in json.loads(fiche.read_text(encoding="utf-8")).values():
+            self.assertIn(build_site.esc(v), t)
+        self.assertIn("noindex", t)
+        self.assertNotIn("mentions-legales", (build_site.ROOT / "sitemap-home.xml").read_text(encoding="utf-8"))
+        for langue in build_site.LANGS:
+            self.assertIn("/mentions-legales/", build_site.footer(langue))
 
     def test_la_politique_de_donnees_dit_d_ou_viennent_les_adresses(self):
         t = (build_site.ROOT / "privacy/index.html").read_text(encoding="utf-8")
