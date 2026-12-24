@@ -189,7 +189,7 @@ def mentions(e):
         raise ValueError(f"mentions légales incomplètes : {', '.join(vides)}")
     ligne = lambda t, v: f"<tr><th scope='row'>{t}</th><td>{v}</td></tr>"
     mail = f"<a href='mailto:{MAIL}'>{MAIL}</a>"
-    return ("<h1>Mentions légales</h1><h2>Éditeur du site</h2><table>"
+    return ("<h1>Mentions légales</h1><h2>Éditeur du site</h2><table class='fiche'>"
             + ligne("Éditeur", f"{esc(e['nom'])}, entrepreneur individuel, sous le nom commercial Jovian Labs")
             + ligne("Adresse", esc(e["adresse"])) + ligne("Téléphone", esc(e["telephone"])) + ligne("E-mail", mail) + ligne("SIREN", esc(e["siren"]))
             + ligne("Directeur de la publication", esc(e["directeur"])) + "</table>"

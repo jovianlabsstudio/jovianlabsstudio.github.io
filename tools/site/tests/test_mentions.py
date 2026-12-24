@@ -16,6 +16,11 @@ class Mentions(unittest.TestCase):
         for x in ("Prénom Nom EI", "1 rue de l&#x27;Exemple, 87000 Limoges, France", "+33 5 00 00 00 00", "123 456 789", "contact@jovianlabsstudio.com", "GitHub, Inc.", "Directeur de la publication", "/privacy/"):
             self.assertIn(x, b)
 
+    def test_tableau_lisible_sur_telephone(self):
+        """Les tableaux du site ont une largeur minimale de 640 px : l'adresse était coupée sur un téléphone."""
+        self.assertIn("<table class='fiche'>", build_site.mentions(EDITEUR))
+        self.assertRegex((build_site.ROOT / "assets/style.css").read_text(encoding="utf-8"), r"table\.fiche\{min-width:0")
+
     def test_refuse_une_fiche_incomplete(self):
         for champ in EDITEUR:
             with self.assertRaises(ValueError, msg=champ):
