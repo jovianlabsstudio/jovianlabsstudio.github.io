@@ -153,6 +153,8 @@ def relaunched_calls(today=None, cpv_prefixes=None, page_size=100, log=None):
             log(f"BOAMP: {d.get('total_count')} open relaunch calls")
         res = d.get("results") or []
         for r in res:
+            if (r.get("datelimitereponse") or "")[:10] > (today + dt.timedelta(days=365)).isoformat():  # coquille (année 2924) ou système ouvert plusieurs années
+                continue
             preuve = preuve_relance(r.get("objet"), r.get("donnees"))
             if not preuve:  # le mot n'apparaît que dans une voie de recours ou une règle générale
                 continue

@@ -393,18 +393,18 @@ def render_country(out, code, data, today, week, lang, sector=None):
         h1 = f"Appels d'offres relancés et infructueux en France{scope}"
         title = f"Appels d'offres infructueux et relancés en France{scope} (semaine {week})"
         desc = (f"{len(rel)} appels ouverts relançant une procédure infructueuse et {len(fail)} procédures sans offre ou aux offres rejetées "
-                f"en France{scope}, mis à jour chaque semaine. Des marchés publics avec peu de concurrence.")
-        lede = ("Quand un marché public ne reçoit aucune offre, il est souvent relancé, avec moins de concurrence. Après un appel d'offres infructueux, "
-                "l'acheteur peut aussi, sous conditions, négocier directement. Voici les relances ouvertes et les échecs récents.")
+                f"en France{scope}, mis à jour chaque semaine, avec la date limite et le lien vers l'avis officiel.")
+        lede = ("Quand un marché public ne reçoit aucune offre, l'acheteur a toujours besoin d'une entreprise : il peut relancer son appel d'offres ou, "
+                "sous conditions, négocier directement. Voici les relances ouvertes et les échecs récents.")
     elif lang == "de":
         n = country_name(code, "de")
         scope = ""
         h1 = f"Aufgehobene und neu ausgeschriebene öffentliche Aufträge: {n}"
         title = f"Gescheiterte und neu ausgeschriebene Vergabeverfahren in {n} (Woche {week})"
         desc = (f"{len(rel)} offene Ausschreibungen nach einem gescheiterten Verfahren und {len(fail)} Verfahren ohne Angebot oder mit "
-                f"ausgeschlossenen Angeboten in {n}, jede Woche aktualisiert. Öffentliche Aufträge mit wenig Wettbewerb.")
-        lede = ("Wenn ein öffentlicher Auftrag kein Angebot erhält, wird er meist erneut ausgeschrieben, oft mit weniger Wettbewerb. Nach einem "
-                "erfolglosen Verfahren darf der Auftraggeber laut EU-Richtlinie sogar direkt verhandeln. Hier sind die offenen Neuausschreibungen "
+                f"ausgeschlossenen Angeboten in {n}, jede Woche aktualisiert, mit Frist und Link zur amtlichen Bekanntmachung.")
+        lede = ("Wenn ein öffentlicher Auftrag kein Angebot erhält, braucht der Auftraggeber weiterhin ein Unternehmen: Er kann neu ausschreiben oder, "
+                "laut EU-Richtlinie und unter bestimmten Bedingungen, direkt verhandeln. Hier sind die offenen Neuausschreibungen "
                 "und die jüngsten gescheiterten Verfahren.")
     elif lang == "es":
         n = country_name(code, "es")
@@ -412,9 +412,9 @@ def render_country(out, code, data, today, week, lang, sector=None):
         h1 = f"Licitaciones desiertas y relanzadas en {n}"
         title = f"Licitaciones públicas desiertas y relanzadas en {n} (semana {week})"
         desc = (f"{len(rel)} licitaciones abiertas que relanzan un procedimiento fallido y {len(fail)} procedimientos sin ofertas o con "
-                f"todas rechazadas en {n}, actualizado cada semana. Contratos públicos con poca competencia.")
-        lede = ("Cuando un contrato público no recibe ofertas, casi siempre vuelve a licitarse, a menudo con menos competencia. Tras un "
-                "procedimiento desierto, la directiva europea permite incluso negociar directamente. Aquí están las nuevas licitaciones abiertas "
+                f"todas rechazadas en {n}, actualizado cada semana, con el plazo y el enlace al anuncio oficial.")
+        lede = ("Cuando un contrato público no recibe ofertas, el comprador sigue necesitando una empresa: puede volver a licitar o, según la "
+                "directiva europea y con condiciones, negociar directamente. Aquí están las nuevas licitaciones abiertas "
                 "y los procedimientos fallidos recientes.")
     elif lang == "it":
         n = country_name(code, "it")
@@ -422,26 +422,26 @@ def render_country(out, code, data, today, week, lang, sector=None):
         h1 = f"Gare deserte e ripubblicate in {n}"
         title = f"Gare d'appalto deserte e ripubblicate in {n} (settimana {week})"
         desc = (f"{len(rel)} gare aperte che ripropongono una procedura fallita e {len(fail)} procedure senza offerte o con tutte le "
-                f"offerte escluse in {n}, aggiornato ogni settimana. Appalti pubblici con poca concorrenza.")
-        lede = ("Quando un appalto pubblico non riceve offerte, quasi sempre torna in gara, spesso con meno concorrenza. Dopo una procedura "
-                "andata deserta, la direttiva UE consente perfino di negoziare direttamente. Ecco le nuove gare aperte e le procedure fallite recenti.")
+                f"offerte escluse in {n}, aggiornato ogni settimana, con la scadenza e il link all'avviso ufficiale.")
+        lede = ("Quando un appalto pubblico non riceve offerte, l'ente ha ancora bisogno di un'impresa: può ripubblicare la gara o, secondo la "
+                "direttiva UE e a certe condizioni, negoziare direttamente. Ecco le nuove gare aperte e le procedure fallite recenti.")
     elif lang == "pl":
         scope = ""
         h1 = "Unieważnione i ponownie ogłoszone przetargi publiczne w Polsce"
         title = f"Nieudane i ponownie ogłoszone przetargi publiczne w Polsce (tydzień {week})"
         desc = (f"Otwarte przetargi ponawiające nieudane postępowanie: {len(rel)}. Postępowania bez ofert lub z odrzuconymi ofertami: {len(fail)}. "
-                "Aktualizacja co tydzień. Zamówienia publiczne z niewielką konkurencją.")
-        lede = ("Gdy zamówienie publiczne nie otrzyma żadnej oferty, zwykle zostaje ogłoszone ponownie, często przy mniejszej konkurencji. "
-                "Po nieudanym postępowaniu dyrektywa UE pozwala zamawiającemu nawet negocjować bezpośrednio. Oto otwarte ponowne przetargi "
+                "Aktualizacja co tydzień, z terminem i linkiem do oficjalnego ogłoszenia.")
+        lede = ("Gdy zamówienie publiczne nie otrzyma żadnej oferty, zamawiający nadal potrzebuje wykonawcy: może ogłosić przetarg ponownie albo, "
+                "zgodnie z dyrektywą UE i pod pewnymi warunkami, negocjować bezpośrednio. Oto otwarte ponowne przetargi "
                 "i niedawne nieudane postępowania.")
     else:
         scope = f": {sector[2].lower()}" if sector else ""
         h1 = f"Second-chance public tenders in {name}{scope}"
         title = f"Failed and relaunched public tenders in {name}{scope} (week {week})"
         desc = (f"{len(rel)} open calls relaunching a failed procedure and {len(fail)} procedures with no tenders or all tenders rejected in {name}, "
-                "updated weekly. Public contracts with little competition.")
-        lede = ("When a public contract gets no tenders, it usually comes back, often with less competition. Under the EU directive, the buyer may even "
-                "negotiate directly after an unsuccessful procedure. Here are the open relaunches and the recent failures.")
+                "updated weekly, with the deadline and the link to the official notice.")
+        lede = ("When a public contract gets no tenders, the buyer still needs a supplier: it can relaunch the call or, under the EU directive and on "
+                "certain conditions, negotiate directly. Here are the open relaunches and the recent failures.")
     path = (f"{lang}/" if lang in ("de", "es", "it", "pl") else "") + f"tenders/{slug}/" + (f"{sector[0]}/" if sector else "")
     alternates = None
     if code in LOCAL and not sector:
@@ -485,7 +485,7 @@ def render_hub(out, stats, today, week):
     body = (head("en", title, desc, f"{SITE}/tenders/") +
             "<h1>Second-chance public tenders in Europe</h1>"
             "<p class='lede'>Every week, thousands of public procurement lots in Europe close without a winner because nobody bid or every bid was rejected. "
-            "Most come back, with fewer competitors. We list the open calls that relaunch them and the recent failures, country by country.</p>"
+            "Many come back. We list the open calls that relaunch them and the recent failures, country by country.</p>"
             f"<div class='kpis'><div class='kpi'><b>{total_r}</b><span>open relaunch calls</span></div><div class='kpi'><b>{total_f}</b><span>failed procedures, last 30 days</span></div></div>"
             f"<p class='small'>{t['updated']} {today.isoformat()}. Version française : <a href='/tenders/france/'>appels d'offres infructueux et relancés en France</a>.</p>"
             f"<div class='grid'>{tiles}</div>{cta(t)}" + foot(t))

@@ -11,13 +11,13 @@ from test_ted import FONTAINEBLEAU  # noqa: E402
 
 class AdresseDeService(unittest.TestCase):
     def test_garde_les_adresses_de_service(self):
-        for m in ("marchespublics@cc-sudestuaire.fr", "commande.publique@siba-bassin-arcachon.fr", "marches.publics@saintandredecubzac.fr",
-                  "contact@ville.fr", "marches@sdis35.fr", "secretariatdumaire@lyslezlannoy.fr", "Vergabestelle@stadt-x.de", "zamowienia@gmina.pl",
+        for m in ("marchespublics@cc-exemple.fr", "commande.publique@syndicat-exemple.fr", "marches.publics@ville-exemple.fr",
+                  "contact@ville.fr", "marches@sdis-exemple.fr", "secretariatdumaire@ville-exemple.fr", "Vergabestelle@stadt-x.de", "zamowienia@gmina.pl",
                   "contratacion@ayto.es", "ufficio.gare@comune.it", "achats@chu.fr", "dcp-marches@departement.fr", "purchasing@city.ie"):
             self.assertEqual(contacts.adresse_service(m), m.lower(), m)
 
     def test_refuse_une_adresse_au_nom_d_une_personne(self):
-        for m in ("jean.dupont@ville.fr", "m.journoud@nantes.port.fr", "p.godeby@gmail.com", "claire.gourdier@region.fr", "jdupont@ville.fr"):
+        for m in ("jean.dupont@ville.fr", "m.exemple@port-x.fr", "p.exemple@gmail.com", "claire.exemple@region-x.fr", "jdupont@ville.fr"):
             self.assertIsNone(contacts.adresse_service(m), m)
 
     def test_refuse_l_adresse_d_une_plateforme_qui_n_est_pas_l_acheteur(self):

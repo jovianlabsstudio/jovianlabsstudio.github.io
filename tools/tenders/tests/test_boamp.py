@@ -1,8 +1,10 @@
 """Contact de l'acheteur dans un avis BOAMP (formats eForms et MAPA)."""
 import json
+import datetime as dt
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tenderslib import boamp  # noqa: E402
@@ -14,6 +16,15 @@ def org(nom, mel):
 
 def eforms(*orgs):
     return json.dumps({"EFORMS": {"ContractNotice": {"ext:UBLExtensions": {"efac:Organizations": {"efac:Organization": list(orgs)}}}}})
+
+
+class DateLimite(unittest.TestCase):
+    def test_ignore_une_date_limite_a_plus_d_un_an(self):
+        """Coquille de saisie (2924-07-19) ou système ouvert plusieurs années : ce n'est pas une occasion à saisir."""
+        avis = [dict(idweb=i, objet="Travaux de voirie - relance du lot 2", donnees="{}", datelimitereponse=d, nomacheteur="Commune X")
+                for i, d in (("26-1", "2027-01-22T12:00:00+00:00"), ("24-2", "2924-07-19T12:00:00+00:00"), ("25-3", "2029-09-26T12:00:00+00:00"))]
+        with mock.patch.object(boamp, "_get", lambda p: dict(total_count=3, results=avis if not p["offset"] else [])):
+            self.assertEqual([r["noticeId"] for r in boamp.relaunched_calls(dt.date(2026, 12, 24))], ["26-1"])
 
 
 class Contact(unittest.TestCase):

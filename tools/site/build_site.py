@@ -150,7 +150,7 @@ def not_found():
 
 
 def privacy():
-    body = ("<h1>Privacy policy</h1><p class='lede'>Last updated: 23 December 2026.</p>"
+    body = ("<h1>Privacy policy</h1><p class='lede'>Last updated: 24 December 2026.</p>"
             "<h2>Website</h2><p>This website sets no cookies and runs no advertising trackers. Audience is measured with "
             "Cloudflare Web Analytics, which does not use cookies or fingerprinting. The site is hosted on GitHub Pages; "
             "like any web host, it receives standard technical logs (IP address, browser) that we cannot access.</p>"
@@ -160,13 +160,15 @@ def privacy():
             "from the customer portal or by replying to any alert.</p>"
             "<h2>Image analysis</h2><p>The free scale-check tool runs entirely in your browser: images never leave your "
             "computer. Paid analyses run on Apify under your own Apify account; we do not keep your images.</p>"
-            "<h2>Messages to professionals</h2><p>We sometimes write to professionals (for example tender consultants) about our tender data, "
-            "at the address published on their own website. We keep the name of the firm, this address, the page where it is published and the "
+            "<h2>Messages to professionals</h2><p>We sometimes write to professionals (tender consultants, insurers, companies that have already won "
+            "public contracts) about our tender data, at a business address published on their own website or in an official contract award notice "
+            "(BOAMP, TED). We keep the name of the firm, this address, the page or notice where it is published and the "
             "dates of our messages, on the basis of our legitimate interest, for at most 12 months after our last message. Reply “stop” and we "
             "do not write again: the address then stays only in our do-not-contact list.</p>"
-            "<p lang='fr'><b>En français.</b> Nous écrivons parfois à des professionnels (par exemple des consultants en appels d'offres) au sujet "
-            "de nos données sur les marchés publics, à l'adresse publiée sur leur propre site. Nous conservons le nom de la structure, cette "
-            "adresse, la page où elle est publiée et les dates de nos messages, sur la base de notre intérêt légitime, au plus 12 mois après le "
+            "<p lang='fr'><b>En français.</b> Nous écrivons parfois à des professionnels (consultants en appels d'offres, assureurs, entreprises ayant "
+            "déjà remporté un marché public) au sujet de nos données sur les marchés publics, à une adresse professionnelle publiée sur leur propre site "
+            "ou dans un avis officiel d'attribution (BOAMP, TED). Nous conservons le nom de la structure, cette "
+            "adresse, la page ou l'avis où elle est publiée et les dates de nos messages, sur la base de notre intérêt légitime, au plus 12 mois après le "
             "dernier message. Répondez « stop » et nous ne vous écrirons plus : l'adresse reste alors seulement dans notre liste d'opposition. "
             "Vous pouvez aussi demander l'accès, la rectification ou l'effacement de vos données à l'adresse ci-dessous, ou saisir la CNIL "
             "(cnil.fr).</p>"
@@ -176,6 +178,34 @@ def privacy():
             "<a href='mailto:contact@jovianlabsstudio.com'>contact@jovianlabsstudio.com</a>.</p>")
     write("/privacy/", shell("en", "/privacy/", "Privacy policy · Jovian Labs",
                              "How Jovian Labs handles data: no cookies, alerts via Polar and Resend, images never stored.", body))
+
+
+def mentions(e):
+    """Mentions légales (loi du 21 juin 2004, article 1-1). `e` : nom (avec « EI »), directeur, adresse, telephone, siren."""
+    vides = [c for c in ("nom", "directeur", "adresse", "telephone", "siren") if not (e.get(c) or "").strip()]
+    if vides:
+        raise ValueError(f"mentions légales incomplètes : {', '.join(vides)}")
+    ligne = lambda t, v: f"<tr><th scope='row'>{t}</th><td>{v}</td></tr>"
+    mail = f"<a href='mailto:{MAIL}'>{MAIL}</a>"
+    return ("<h1>Mentions légales</h1><h2>Éditeur du site</h2><table>"
+            + ligne("Éditeur", f"{esc(e['nom'])}, entrepreneur individuel, sous le nom commercial Jovian Labs")
+            + ligne("Adresse", esc(e["adresse"])) + ligne("Téléphone", esc(e["telephone"])) + ligne("E-mail", mail) + ligne("SIREN", esc(e["siren"]))
+            + ligne("Directeur de la publication", esc(e["directeur"])) + "</table>"
+            "<h2>Hébergeur</h2><p>GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Téléphone : +1 877 448 4820. "
+            "<a href='https://support.github.com'>support.github.com</a></p>"
+            "<h2>Abonnements et paiements</h2><p>Les abonnements sont vendus par Polar (polar.sh), revendeur officiel, qui encaisse, facture et gère la TVA. "
+            "Les analyses d'images à l'unité sont vendues sur Apify (apify.com).</p>"
+            "<h2>Données et sources</h2><p>Marchés publics : BOAMP (DILA, Licence Ouverte 2.0) et TED (Office des publications de l'Union européenne). "
+            "Données personnelles : voir la <a href='/privacy/'>politique de confidentialité</a>.</p>"
+            f"<p lang='en' class='small'>Legal notice: this website is published by {esc(e['nom'])}, sole trader in France, trading as Jovian Labs. Contact: {mail}.</p>")
+
+
+def publier_mentions():
+    """Rien n'est publié tant que la fiche `tools/site/editeur.json` n'existe pas."""
+    fiche = ROOT / "tools" / "site" / "editeur.json"
+    if fiche.exists():
+        write("/mentions-legales/", shell("fr", "/mentions-legales/", "Mentions légales · Jovian Labs", "Éditeur, hébergeur et contact du site Jovian Labs.",
+                                          mentions(json.loads(fiche.read_text(encoding="utf-8"))), noindex=True))
 
 
 def sitemap_home(today):
@@ -188,6 +218,7 @@ def sitemap_home(today):
 def main():
     stats = json.loads((ROOT / "tenders" / "stats.json").read_text())["stats"]
     cfg = json.loads((ROOT / "tools" / "alerts" / "config.json").read_text())
+    publier_mentions()  # avant les autres pages : leur pied de page n'affiche le lien que si la page existe
     for _ in range(2):  # 2 passes: les liens vers les pages traduites n'existent qu'après la 1re écriture
         for lang in LANGS:
             home(lang, stats)

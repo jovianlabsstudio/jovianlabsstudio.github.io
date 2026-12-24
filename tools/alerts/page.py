@@ -29,8 +29,8 @@ TXT = {
         desc="Weekly email alerts on public procurement procedures that failed (no tenders, all rejected) and the open calls that "
              "relaunch them, by country and sector across 16 EU countries. Free plan, Pro at 19 EUR per month excl. VAT.",
         h1="Second-chance tender alerts, every Monday",
-        lede=("Every week, public contracts close without a winner because nobody bid or every bid was rejected. Most come back, "
-              "with fewer competitors, and the buyer is sometimes allowed to negotiate directly. We find them in {n} countries and "
+        lede=("Every week, public contracts close without a winner because nobody bid or every bid was rejected. Many come back, "
+              "and the buyer is sometimes allowed to negotiate directly. We find them in {n} countries and "
               "email you the ones that match your sector."),
         stat="This week: <b>{r}</b> open calls relaunching a failed procedure and <b>{f}</b> procedures that failed in the last 30 days.",
         country="Country", sector="Sector", all="All sectors", keywords="Keywords (optional, comma-separated)",
@@ -51,6 +51,9 @@ TXT = {
              ("Why do failed procedures matter?", "Under Directive 2014/24/EU (Article 32), when a procedure receives no tenders or no "
               "suitable tenders, the buyer may relaunch it or negotiate without prior publication. A supplier who knows early can "
               "position itself. This is not legal advice."),
+             ("Do relaunched tenders get fewer bidders?", "Generally not. We checked the French award notices published in 2026: relaunched lots received "
+              "a median of 3 tenders, like the others. What you gain is elsewhere: the need is confirmed, you can often read why the first procedure "
+              "failed, and when nobody bid the buyer may be allowed to negotiate directly."),
              ("How do I cancel?", "In one click from the link at the bottom of every email (customer portal). No commitment."),
              ("Who handles the payment?", "Polar, our merchant of record, processes the payment and the VAT. Prices exclude VAT, which is added at checkout according to your country; businesses can enter their VAT number there. We never see your card."),
              ("What data do you keep?", "Your email address and your filters, stored by Polar for the subscription; emails are sent "
@@ -64,8 +67,8 @@ TXT = {
         desc="Alertes e-mail hebdomadaires sur les procédures de marchés publics infructueuses (aucune offre, offres rejetées) et les "
              "appels d'offres qui les relancent, par pays et secteur, dans 16 pays de l'UE. Offre gratuite, Pro à 19 € HT par mois.",
         h1="Alertes « seconde chance » sur les appels d'offres, chaque lundi",
-        lede=("Chaque semaine, des marchés publics se terminent sans attributaire : aucune offre, ou toutes rejetées. La plupart "
-              "reviennent, avec moins de concurrents, et l'acheteur peut parfois négocier directement. Nous les repérons dans {n} pays "
+        lede=("Chaque semaine, des marchés publics se terminent sans attributaire : aucune offre, ou toutes rejetées. Beaucoup "
+              "reviennent, et l'acheteur peut parfois négocier directement. Nous les repérons dans {n} pays "
               "et vous envoyons ceux de votre secteur."),
         stat="Cette semaine : <b>{r}</b> appels ouverts qui relancent une procédure infructueuse et <b>{f}</b> procédures infructueuses sur 30 jours.",
         country="Pays", sector="Secteur", all="Tous secteurs", keywords="Mots-clés ou lieu (facultatif)",
@@ -85,6 +88,9 @@ TXT = {
              ("Pourquoi les procédures infructueuses comptent ?", "Après un appel d'offres sans offre ou sans offre appropriée, l'acheteur "
               "peut relancer, ou passer un marché sans publicité ni mise en concurrence (article R2122-2 du code de la commande publique). "
               "Un fournisseur informé tôt peut se positionner. Ceci n'est pas un avis juridique."),
+             ("Un marché relancé attire-t-il moins de concurrents ?", "En général, non. Nous l'avons vérifié sur les avis d'attribution français de 2026 : "
+              "les lots relancés ont reçu 3 offres (médiane), comme les autres. L'intérêt est ailleurs : le besoin est confirmé, vous pouvez souvent lire "
+              "pourquoi la première procédure a échoué et, quand personne n'a répondu, l'acheteur peut parfois négocier directement."),
              ("Comment résilier ?", "En un clic, depuis le lien en bas de chaque e-mail (portail client). Sans engagement."),
              ("Qui gère le paiement ?", "Polar, notre revendeur officiel (merchant of record), encaisse et gère la TVA. Les prix sont hors taxes : "
               "la TVA de votre pays s'ajoute au paiement, et les entreprises peuvent y saisir leur numéro de TVA. Nous ne voyons "
@@ -100,8 +106,8 @@ TXT = {
         desc="Wöchentliche E-Mail-Alerts zu gescheiterten Vergabeverfahren (kein Angebot, alle ausgeschlossen) und den Ausschreibungen, die "
              "sie neu auflegen, nach Land und Branche in 16 EU-Ländern. Kostenlos, Pro für 19 € pro Monat zzgl. MwSt.",
         h1="Ausschreibungs-Alerts für die zweite Chance, jeden Montag",
-        lede=("Jede Woche enden öffentliche Aufträge ohne Zuschlag, weil niemand geboten hat oder alle Angebote ausgeschlossen wurden. Die "
-              "meisten kommen zurück, mit weniger Wettbewerb, und manchmal darf der Auftraggeber direkt verhandeln. Wir finden sie in {n} "
+        lede=("Jede Woche enden öffentliche Aufträge ohne Zuschlag, weil niemand geboten hat oder alle Angebote ausgeschlossen wurden. "
+              "Viele kommen zurück, und manchmal darf der Auftraggeber direkt verhandeln. Wir finden sie in {n} "
               "Ländern und schicken Ihnen die, die zu Ihrer Branche passen."),
         stat="Diese Woche: <b>{r}</b> offene Ausschreibungen nach einem gescheiterten Verfahren und <b>{f}</b> gescheiterte Verfahren in den letzten 30 Tagen.",
         country="Land", sector="Branche", all="Alle Branchen", keywords="Stichwörter (optional, durch Komma getrennt)",
@@ -122,6 +128,9 @@ TXT = {
              ("Warum sind gescheiterte Verfahren interessant?", "Nach Artikel 32 der Richtlinie 2014/24/EU darf ein Auftraggeber, dessen Verfahren "
               "keine oder keine geeigneten Angebote erhielt, neu ausschreiben oder ohne vorherige Bekanntmachung verhandeln. Wer früh davon "
               "weiß, kann sich positionieren. Dies ist keine Rechtsberatung."),
+             ("Gibt es bei Neuausschreibungen weniger Bieter?", "In der Regel nicht. Wir haben die französischen Zuschlagsbekanntmachungen von 2026 geprüft: "
+              "Neu ausgeschriebene Lose erhielten im Median 3 Angebote, genau wie die übrigen. Der Vorteil liegt woanders: Der Bedarf ist bestätigt, oft "
+              "lässt sich nachlesen, warum das erste Verfahren gescheitert ist, und wenn niemand geboten hat, darf der Auftraggeber manchmal direkt verhandeln."),
              ("Wie kündige ich?", "Mit einem Klick über den Link am Ende jeder E-Mail (Kundenportal). Ohne Mindestlaufzeit."),
              ("Wer wickelt die Zahlung ab?", "Polar, unser Händler (Merchant of Record), wickelt Zahlung und MwSt. ab. Die Preise verstehen sich "
               "zzgl. MwSt., die beim Bezahlen je nach Land aufgeschlagen wird; Unternehmen können dort ihre USt-IdNr. angeben. Ihre Karte sehen wir nie."),
@@ -137,7 +146,7 @@ TXT = {
              "licitaciones que los relanzan, por país y sector en 16 países de la UE. Plan gratuito, Pro a 19 € al mes + IVA.",
         h1="Alertas de segunda oportunidad en licitaciones, cada lunes",
         lede=("Cada semana hay contratos públicos que terminan sin adjudicatario porque nadie se presentó o todas las ofertas fueron "
-              "rechazadas. La mayoría vuelven a licitarse, con menos competidores, y a veces el comprador puede negociar directamente. "
+              "rechazadas. Muchos vuelven a licitarse, y a veces el comprador puede negociar directamente. "
               "Los buscamos en {n} países y le enviamos los de su sector."),
         stat="Esta semana: <b>{r}</b> licitaciones abiertas que relanzan un procedimiento fallido y <b>{f}</b> procedimientos fallidos en los últimos 30 días.",
         country="País", sector="Sector", all="Todos los sectores", keywords="Palabras clave (opcional, separadas por comas)",
@@ -157,6 +166,9 @@ TXT = {
              ("¿Por qué importan los procedimientos fallidos?", "Según el artículo 32 de la Directiva 2014/24/UE, si un procedimiento no recibe "
               "ofertas o ninguna adecuada, el comprador puede volver a licitar o negociar sin publicación previa. Quien lo sabe pronto puede "
               "posicionarse. Esto no es asesoramiento jurídico."),
+             ("¿Hay menos competidores en una nueva licitación?", "En general, no. Lo comprobamos con los anuncios de adjudicación franceses de 2026: los lotes "
+              "relanzados recibieron 3 ofertas (mediana), igual que los demás. La ventaja es otra: la necesidad está confirmada, a menudo se puede leer por qué "
+              "fracasó el primer procedimiento y, si nadie se presentó, el comprador a veces puede negociar directamente."),
              ("¿Cómo cancelo?", "Con un clic desde el enlace al final de cada correo (portal del cliente). Sin permanencia."),
              ("¿Quién gestiona el pago?", "Polar, nuestro revendedor oficial (merchant of record), gestiona el pago y el IVA. Los precios no incluyen "
               "IVA, que se añade al pagar según su país; las empresas pueden indicar allí su número de IVA. Nunca vemos su tarjeta."),
@@ -172,7 +184,7 @@ TXT = {
              "per paese e settore in 16 paesi UE. Piano gratuito, Pro a 19 € al mese + IVA.",
         h1="Avvisi «seconda possibilità» sulle gare, ogni lunedì",
         lede=("Ogni settimana alcuni appalti pubblici si chiudono senza aggiudicatario perché nessuno ha presentato offerte o tutte sono "
-              "state escluse. Quasi tutti tornano in gara, con meno concorrenti, e a volte la stazione appaltante può negoziare direttamente. "
+              "state escluse. Molti tornano in gara, e a volte la stazione appaltante può negoziare direttamente. "
               "Li troviamo in {n} paesi e le inviamo quelli del suo settore."),
         stat="Questa settimana: <b>{r}</b> gare aperte che ripropongono una procedura fallita e <b>{f}</b> procedure fallite negli ultimi 30 giorni.",
         country="Paese", sector="Settore", all="Tutti i settori", keywords="Parole chiave (facoltative, separate da virgole)",
@@ -192,6 +204,9 @@ TXT = {
              ("Perché le procedure fallite contano?", "Secondo l'articolo 32 della direttiva 2014/24/UE, se una procedura non riceve offerte o "
               "nessuna offerta adeguata, la stazione appaltante può ripubblicare la gara o negoziare senza previa pubblicazione. Chi lo sa presto "
               "può posizionarsi. Non è una consulenza legale."),
+             ("Una gara ripubblicata attira meno concorrenti?", "In generale no. Lo abbiamo verificato sugli avvisi di aggiudicazione francesi del 2026: i lotti "
+              "ripubblicati hanno ricevuto 3 offerte (mediana), come gli altri. Il vantaggio è un altro: il bisogno è confermato, spesso si può leggere perché la "
+              "prima procedura è fallita e, quando nessuno ha partecipato, l'ente a volte può negoziare direttamente."),
              ("Come disdico?", "Con un clic dal link in fondo a ogni email (portale clienti). Senza vincoli."),
              ("Chi gestisce il pagamento?", "Polar, il nostro rivenditore ufficiale (merchant of record), gestisce pagamento e IVA. I prezzi sono "
               "IVA esclusa: l'IVA del suo paese si aggiunge al pagamento e le aziende possono indicare lì la partita IVA. Non vediamo mai la sua carta."),

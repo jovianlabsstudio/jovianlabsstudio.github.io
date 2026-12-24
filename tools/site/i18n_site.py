@@ -10,14 +10,14 @@ HOME = {
          "(particle size, nanomaterial screening, porosity, fiber diameter).",
     h1="Data tools that find what others miss.",
     lede="Jovian Labs turns official data and microscope images into answers you can act on: which public contracts are coming back "
-         "with fewer bidders, and how big the particles in an image really are. Every number "
+         "after a failed procedure, and how big the particles in an image really are. Every number "
          "comes with its method and, where it matters, its uncertainty.",
     b_alerts="Get tender alerts, free", b_metro="Analyse microscope images",
     facts=["{n} EU countries checked every week", "{r} open calls relaunching a failed procedure right now",
            "Methods validated on images with known truth", "No account needed"],
     a_k="Public procurement · {n} EU countries", a_h="Second-chance tender alerts",
     a_p="Every month, about {f} public procurement procedures in Europe end without a winner: nobody bid, or every bid was rejected. "
-        "Most come back, often with fewer competitors, and the buyer is sometimes allowed to negotiate directly. We find them and email "
+        "Many come back, and the buyer is sometimes allowed to negotiate directly. We find them and email "
         "you the ones in your country and sector every Monday.",
     a_li=["Open calls that relaunch a failed procedure, with buyer and deadline",
           "Procedures that failed this week, so you can contact the buyer early",
@@ -51,13 +51,13 @@ HOME = {
          "intervalles de confiance (granulométrie, dépistage nano, porosité, diamètre de fibres).",
     h1="Des outils de données qui trouvent ce que les autres ratent.",
     lede="Jovian Labs transforme des données officielles et des images de microscopie en réponses utiles : quels marchés publics "
-         "reviennent avec moins de concurrents, et quelle est la vraie taille des particules d'une image. Chaque chiffre vient avec sa méthode et, quand ça compte, son incertitude.",
+         "reviennent après une procédure infructueuse, et quelle est la vraie taille des particules d'une image. Chaque chiffre vient avec sa méthode et, quand ça compte, son incertitude.",
     b_alerts="Recevoir les alertes, gratuit", b_metro="Analyser des images",
     facts=["{n} pays de l'UE vérifiés chaque semaine", "{r} appels ouverts qui relancent une procédure infructueuse",
            "Méthodes validées sur des images dont on connaît la vérité", "Aucun compte à créer"],
     a_k="Marchés publics · {n} pays de l'UE", a_h="Alertes « seconde chance » sur les appels d'offres",
     a_p="Chaque mois, environ {f} procédures de marchés publics en Europe se terminent sans attributaire : aucune offre, ou toutes "
-        "rejetées. La plupart reviennent, souvent avec moins de concurrents, et l'acheteur peut parfois négocier directement. Nous les "
+        "rejetées. Beaucoup reviennent, et l'acheteur peut parfois négocier directement. Nous les "
         "repérons et vous envoyons chaque lundi celles de votre pays et de votre secteur.",
     a_li=["Appels ouverts qui relancent une procédure infructueuse, avec acheteur et date limite",
           "Procédures infructueuses de la semaine, pour se signaler tôt à l'acheteur",
@@ -91,14 +91,14 @@ HOME = {
          "Konfidenzintervallen (Partikelgröße, Nanomaterial-Screening, Porosität, Faserdurchmesser).",
     h1="Datenwerkzeuge, die finden, was andere übersehen.",
     lede="Jovian Labs macht aus amtlichen Daten und Mikroskopbildern Antworten, mit denen Sie arbeiten können: welche öffentlichen Aufträge "
-         "mit weniger Bietern zurückkommen, und wie groß die Partikel in einem Bild wirklich sind. "
+         "nach einem gescheiterten Verfahren zurückkommen, und wie groß die Partikel in einem Bild wirklich sind. "
          "Jede Zahl kommt mit ihrer Methode und, wo es zählt, mit ihrer Unsicherheit.",
     b_alerts="Ausschreibungs-Alerts, kostenlos", b_metro="Mikroskopbilder analysieren",
     facts=["{n} EU-Länder, jede Woche geprüft", "{r} offene Ausschreibungen nach einem gescheiterten Verfahren",
            "Methoden an Bildern mit bekanntem Sollwert validiert", "Kein Konto nötig"],
     a_k="Öffentliche Vergabe · {n} EU-Länder", a_h="Alerts für die zweite Chance bei Ausschreibungen",
     a_p="Jeden Monat enden in Europa rund {f} Vergabeverfahren ohne Zuschlag: Es gab kein Angebot, oder alle wurden ausgeschlossen. "
-        "Die meisten werden erneut ausgeschrieben, oft mit weniger Wettbewerb, und manchmal darf der Auftraggeber direkt verhandeln. "
+        "Viele werden erneut ausgeschrieben, und manchmal darf der Auftraggeber direkt verhandeln. "
         "Wir finden sie und schicken Ihnen jeden Montag die für Ihr Land und Ihre Branche.",
     a_li=["Offene Ausschreibungen, die ein gescheitertes Verfahren neu auflegen, mit Auftraggeber und Frist",
           "Diese Woche gescheiterte Verfahren, damit Sie den Auftraggeber früh ansprechen können",
@@ -131,15 +131,15 @@ HOME = {
     desc="Alertas semanales sobre licitaciones públicas desiertas y relanzadas en 16 países de la UE, análisis de imágenes de microscopía con "
          "intervalos de confianza (tamaño de partícula, cribado de nanomateriales, porosidad, diámetro de fibra).",
     h1="Herramientas de datos que encuentran lo que otros pasan por alto.",
-    lede="Jovian Labs convierte datos oficiales e imágenes de microscopio en respuestas útiles: qué contratos públicos vuelven a licitarse con "
-         "menos competidores y qué tamaño tienen realmente las partículas de una imagen. "
+    lede="Jovian Labs convierte datos oficiales e imágenes de microscopio en respuestas útiles: qué contratos públicos vuelven a licitarse tras "
+         "un procedimiento fallido y qué tamaño tienen realmente las partículas de una imagen. "
          "Cada cifra llega con su método y, cuando importa, con su incertidumbre.",
     b_alerts="Recibir alertas gratis", b_metro="Analizar imágenes de microscopio",
     facts=["{n} países de la UE revisados cada semana", "{r} licitaciones abiertas que relanzan un procedimiento fallido",
            "Métodos validados con imágenes de valor conocido", "Sin crear cuenta"],
     a_k="Contratación pública · {n} países de la UE", a_h="Alertas de segunda oportunidad en licitaciones",
     a_p="Cada mes, unos {f} procedimientos de contratación pública en Europa terminan sin adjudicatario: nadie se presentó o todas las ofertas "
-        "fueron rechazadas. La mayoría se vuelven a licitar, a menudo con menos competencia, y a veces el órgano de contratación puede "
+        "fueron rechazadas. Muchos se vuelven a licitar, y a veces el órgano de contratación puede "
         "negociar directamente. Los encontramos y le enviamos cada lunes los de su país y su sector.",
     a_li=["Licitaciones abiertas que relanzan un procedimiento desierto, con órgano de contratación y plazo",
           "Procedimientos que quedaron desiertos esta semana, para contactar pronto con el comprador",
@@ -172,15 +172,15 @@ HOME = {
     desc="Avvisi settimanali sulle gare d'appalto deserte e ripubblicate in 16 paesi UE, analisi di immagini al microscopio con intervalli di "
          "confidenza (dimensione delle particelle, screening dei nanomateriali, porosità, diametro delle fibre).",
     h1="Strumenti di dati che trovano ciò che gli altri non vedono.",
-    lede="Jovian Labs trasforma dati ufficiali e immagini al microscopio in risposte concrete: quali appalti pubblici tornano in gara con meno "
-         "concorrenti e quanto sono davvero grandi le particelle di un'immagine. Ogni numero "
+    lede="Jovian Labs trasforma dati ufficiali e immagini al microscopio in risposte concrete: quali appalti pubblici tornano in gara dopo "
+         "una procedura fallita e quanto sono davvero grandi le particelle di un'immagine. Ogni numero "
          "arriva con il suo metodo e, quando conta, con la sua incertezza.",
     b_alerts="Ricevi gli avvisi, gratis", b_metro="Analizza immagini al microscopio",
     facts=["{n} paesi UE controllati ogni settimana", "{r} gare aperte che ripropongono una procedura fallita",
            "Metodi validati su immagini dal valore noto", "Nessun account necessario"],
     a_k="Appalti pubblici · {n} paesi UE", a_h="Avvisi «seconda possibilità» sulle gare",
     a_p="Ogni mese in Europa circa {f} procedure di appalto si chiudono senza aggiudicatario: nessuna offerta, oppure tutte escluse. "
-        "Quasi tutte tornano in gara, spesso con meno concorrenti, e a volte la stazione appaltante può negoziare direttamente. Le troviamo "
+        "Molte tornano in gara, e a volte la stazione appaltante può negoziare direttamente. Le troviamo "
         "e ogni lunedì le inviamo quelle del suo paese e del suo settore.",
     a_li=["Gare aperte che ripropongono una procedura deserta, con stazione appaltante e scadenza",
           "Procedure andate deserte questa settimana, per contattare presto l'ente",
@@ -212,12 +212,12 @@ HOME = {
     title="Jovian Labs · 顕微鏡画像解析、EU 入札アラート、AI 検索データ",
     desc="SEM/TEM 画像の粒子径・ナノ材料スクリーニング、断面ポロシティ、繊維径を 95% 信頼区間つきで解析。EU 16 か国の不調・再公告入札アラートも提供します。",
     h1="見落とされがちな答えを、確かな数字に。",
-    lede="Jovian Labs は、顕微鏡画像と公的データを使える答えに変えます。画像の中の粒子は本当はどの大きさか、どの公共調達が競争の少ない状態で"
+    lede="Jovian Labs は、顕微鏡画像と公的データを使える答えに変えます。画像の中の粒子は本当はどの大きさか、どの公共調達が不調のあと"
          "再公告されるか。すべての数値に手法を、必要な場合は不確かさを添えます。",
     b_alerts="顕微鏡画像を解析する", b_metro="料金を見る",
     facts=["真値が既知の画像で手法を検証", "1 画像 1 ドル、デモは無料", "インストール不要、アカウント登録不要", "EU {n} か国の入札を毎週確認"],
     a_k="公共調達 · EU {n} か国", a_h="EU 入札「セカンドチャンス」アラート",
-    a_p="欧州では毎月およそ {f} 件の公共調達手続きが落札者なしで終わります（応札なし、または全件不適格）。多くは競争の少ない状態で再公告され、"
+    a_p="欧州では毎月およそ {f} 件の公共調達手続きが落札者なしで終わります（応札なし、または全件不適格）。多くは再公告され、"
         "発注者が直接交渉できる場合もあります。該当案件を見つけ、毎週月曜日に国・分野別にメールでお届けします。",
     a_li=["不調となった手続きを再公告した募集中の案件（発注者・締切つき）", "今週不調となった手続き（早めに発注者へ連絡するために）",
           "国・分野・キーワードで絞り込み。Pro は CSV 付き"],
@@ -248,12 +248,12 @@ HOME = {
     title="Jovian Labs · 显微图像分析、欧盟招标提醒与 AI 搜索数据",
     desc="SEM/TEM 图像的粒径与纳米材料筛查、截面孔隙率、纤维直径分析，均附 95% 置信区间。另提供欧盟 16 国流标与重新招标提醒。",
     h1="把容易被忽略的信息，变成可靠的数字。",
-    lede="Jovian Labs 将显微图像和公开数据转化为可直接使用的答案：图像中的颗粒到底有多大，哪些公共采购在竞争更少的情况下重新招标。"
+    lede="Jovian Labs 将显微图像和公开数据转化为可直接使用的答案：图像中的颗粒到底有多大，哪些公共采购在流标后重新招标。"
          "每个数字都附有方法，必要时附有不确定度。",
     b_alerts="分析显微图像", b_metro="查看价格",
     facts=["方法已在真值已知的图像上验证", "每张图像 1 美元，演示免费", "无需安装，无需注册账户", "每周检查欧盟 {n} 国的招标"],
     a_k="公共采购 · 欧盟 {n} 国", a_h="欧盟招标“第二次机会”提醒",
-    a_p="在欧洲，每月约有 {f} 个公共采购程序以无人中标告终：无人投标，或全部投标被拒。其中大多数会重新招标，竞争往往更少，"
+    a_p="在欧洲，每月约有 {f} 个公共采购程序以无人中标告终：无人投标，或全部投标被拒。其中许多会重新招标，"
         "有时采购方还可以直接谈判。我们找出这些项目，每周一按国家和行业发送给您。",
     a_li=["重新招标的在招项目（含采购方和截止日期）", "本周流标的程序，便于尽早联系采购方", "按国家、行业、关键词筛选；专业版附 CSV 文件"],
     a_price="免费 · 专业版每月 19 欧元（不含税）", a_b1="免费开始", a_b2="查看本周列表",
@@ -281,12 +281,12 @@ HOME = {
     title="Jovian Labs · 현미경 이미지 분석, EU 입찰 알림, AI 검색 데이터",
     desc="SEM/TEM 이미지의 입자 크기 및 나노물질 스크리닝, 단면 기공률, 섬유 직경을 95% 신뢰구간과 함께 분석합니다. EU 16개국 유찰·재공고 입찰 알림도 제공합니다.",
     h1="놓치기 쉬운 답을, 믿을 수 있는 숫자로.",
-    lede="Jovian Labs는 현미경 이미지와 공공 데이터를 바로 쓸 수 있는 답으로 바꿉니다. 이미지 속 입자는 실제로 얼마나 큰지, 어떤 공공조달이 경쟁이 "
-         "적은 상태로 재공고되는지. 모든 수치에 방법을, 필요한 경우 불확도를 함께 제공합니다.",
+    lede="Jovian Labs는 현미경 이미지와 공공 데이터를 바로 쓸 수 있는 답으로 바꿉니다. 이미지 속 입자는 실제로 얼마나 큰지, 어떤 공공조달이 "
+         "유찰 후 재공고되는지. 모든 수치에 방법을, 필요한 경우 불확도를 함께 제공합니다.",
     b_alerts="현미경 이미지 분석하기", b_metro="가격 보기",
     facts=["참값을 아는 이미지로 방법 검증", "이미지당 1달러, 데모 무료", "설치 불필요, 계정 불필요", "EU {n}개국 입찰을 매주 확인"],
     a_k="공공조달 · EU {n}개국", a_h="EU 입찰 '세컨드 찬스' 알림",
-    a_p="유럽에서는 매달 약 {f}건의 공공조달 절차가 낙찰자 없이 끝납니다(응찰 없음 또는 전부 부적격). 대부분은 경쟁이 적은 상태로 재공고되며, "
+    a_p="유럽에서는 매달 약 {f}건의 공공조달 절차가 낙찰자 없이 끝납니다(응찰 없음 또는 전부 부적격). 상당수는 재공고되며, "
         "발주기관이 직접 협상할 수 있는 경우도 있습니다. 해당 건을 찾아 매주 월요일 국가·분야별로 이메일로 보내드립니다.",
     a_li=["유찰된 절차를 재공고한 진행 중 입찰(발주기관·마감일 포함)", "이번 주 유찰된 절차(발주기관에 일찍 연락하기 위해)",
           "국가·분야·키워드 필터, Pro는 CSV 파일 첨부"],

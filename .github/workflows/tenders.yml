@@ -25,6 +25,7 @@ jobs:
         run: |
           python -m unittest discover -s tools/tenders/tests
           python -m unittest discover -s tools/alerts/tests
+          python -m unittest discover -s tools/site/tests
       - name: Build tender pages (TED + BOAMP, no key needed)
         working-directory: tools/tenders
         run: python build.py --out ../..
