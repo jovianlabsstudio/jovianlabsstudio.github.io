@@ -33,6 +33,7 @@ ROUTES = {
     "ai-index": {"en": "/ai-index/"},
     "scale-check": {"en": "/metrology/scale-check/"},
     "games": {"en": "/games/", "fr": "/fr/jeux/"},
+    "assurance": {"en": "/fr/assurance-collectivites/", "fr": "/fr/assurance-collectivites/"},  # page en français seulement
 }
 # AI Index gelé le 9 décembre 2026 (pages en ligne, plus de lien) ; Jeux seulement en pied de page.
 NAV_ORDER = ["tenders", "alerts", "metrology", "pricing"]
@@ -59,7 +60,8 @@ FOOT = {
                tagline="De petits outils de données fiables. Chaque chiffre vient avec sa méthode et, quand ça compte, son incertitude.",
                links=[("alerts", "Alertes appels d'offres"), ("tenders", "Appels d'offres relancés"),
                       ("metrology", "Analyse d'images de microscopie"), ("pricing", "Tarifs")],
-               free_links=[("scale-check", "Contrôle de barre d'échelle MEB"), ("games", "Jeux de réflexion")],
+               free_links=[("assurance", "Assurance des collectivités : lots sans offre"), ("scale-check", "Contrôle de barre d'échelle MEB"),
+                           ("games", "Jeux de réflexion")],
                legal="Indépendant ; sans lien avec l'Office des publications de l'UE, la DILA, Apify, Polar, Google ou Perplexity."),
     "de": dict(products="Produkte", free="Kostenlos", lang="Sprache",
                tagline="Kleine, zuverlässige Datenwerkzeuge. Jede Zahl kommt mit ihrer Methode und, wo es zählt, mit ihrer Unsicherheit.",

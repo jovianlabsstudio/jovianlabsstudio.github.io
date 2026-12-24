@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from tenderslib import boamp, ted  # noqa: E402
 from tenderslib.contacts import lieu  # noqa: E402
+import assurance  # noqa: E402
 sys.path.insert(0, str(HERE.parent / "site"))
 from chrome import footer as site_footer, header as site_header, hreflang_links  # noqa: E402
 
@@ -262,6 +263,10 @@ PLUS_ECHECS = {"en": "+{n} more over 30 days: the first Pro email contains them 
                "pl": "+{n} kolejnych z 30 dni: pierwszy e-mail Pro zawiera je wszystkie."}
 
 
+DETAIL_ASSURANCE = ("<p>Commune par commune, avec la suite donnée et la part des lots sans offre par type d'assurance : "
+                    f"<a href='/{assurance.CHEMIN}'>assurance des collectivités, les lots restés sans offre</a>.</p>")
+
+
 FILTER = {  # filtre dans la page (assets/tender-filter.js)
     "en": dict(ph="Word or buyer: cleaning, school, software…", all="All sectors", zero="0 tenders received", n="{n} of {t}",
                mail="Get new ones by email every Monday", empty="No match in this list.",
@@ -445,13 +450,22 @@ def render_country(out, code, data, today, week, lang, sector=None):
             f"<div class='kpis'><div class='kpi'><b>{len(rel)}</b><span>{esc(t['rel'])}</span></div>"
             f"<div class='kpi'><b>{len(fail)}</b><span>{esc(t['fail'])}</span></div></div>"
             f"<p class='small'>{t['updated']} {today.isoformat()}.</p>"
-            f"{filter_box(code, lang, t, sector)}"
+            f"{DETAIL_ASSURANCE if code == 'FRA' and sector and sector[0] == 'assurance-finance' else ''}{filter_box(code, lang, t, sector)}"
             f"<h2>{esc(t['rel'])}</h2>{table_relaunch(rel, t, lang)}{cta(t)}"
             f"<h2>{esc(t['fail'])}</h2>{table_failed(fail, t, lang)}<script defer src='/assets/tender-filter.js'></script>" + foot(t, lang))
     p = out / path / "index.html"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(body, encoding="utf-8")
     return f"{SITE}/{path}"
+
+
+def page_assurance(out, today):
+    """Page détaillée des lots d'assurance sans offre (France). Une panne du BOAMP laisse la page de la semaine précédente."""
+    try:
+        print("assurance", assurance.publier(out, today), flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("assurance ERROR", e, flush=True)
+    return [f"{SITE}/{assurance.CHEMIN}"] if (Path(out) / assurance.CHEMIN / "index.html").exists() else []
 
 
 def render_hub(out, stats, today, week):
@@ -534,6 +548,7 @@ def main():
         stats[code] = dict(relaunch=len(data["relaunch"]), failed=len(data["failed"]))
         export_alert_items(out, code, data, today)
         if code == "FRA":
+            urls += page_assurance(out, today)
             urls.append(render_country(out, code, data, today, week, "fr"))
             for sec in SECTORS:
                 urls.append(render_country(out, code, data, today, week, "fr", sector=sec))

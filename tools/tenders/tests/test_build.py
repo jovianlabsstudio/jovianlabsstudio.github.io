@@ -53,5 +53,22 @@ class Tableau(unittest.TestCase):
         self.assertIn("/fr/alertes/", page)
 
 
+class PageAssurance(unittest.TestCase):
+    def test_la_page_france_assurance_mene_au_detail_par_collectivite(self):
+        with tempfile.TemporaryDirectory() as d:
+            sec = next(s for s in build.SECTORS if s[0] == "assurance-finance")
+            build.render_country(Path(d), "FRA", collecte([lot(1)]), JOUR, "2026-W52", "fr", sector=sec)
+            self.assertIn("/fr/assurance-collectivites/", (Path(d) / "tenders/france/assurance-finance/index.html").read_text().split("<footer")[0])
+
+    def test_une_panne_garde_la_page_precedente_dans_le_plan_du_site(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "fr/assurance-collectivites/index.html"
+            with mock.patch.object(build.assurance, "publier", side_effect=RuntimeError("BOAMP API error")):
+                self.assertEqual(build.page_assurance(Path(d), JOUR), [])
+                p.parent.mkdir(parents=True)
+                p.write_text("ancienne page")
+                self.assertEqual(build.page_assurance(Path(d), JOUR), ["https://jovianlabsstudio.com/fr/assurance-collectivites/"])
+
+
 if __name__ == "__main__":
     unittest.main()
