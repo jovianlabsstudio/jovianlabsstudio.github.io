@@ -5,7 +5,7 @@
   if (!box) return;
   var T = JSON.parse(box.getAttribute('data-t'));
   function norm(x) {
-    return x.toLowerCase().replace(/ł/g, 'l').replace(/ß/g, 'ss').replace(/[’`]/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return x.toLowerCase().replace(/ł/g, 'l').replace(/ß/g, 'ss').replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[’`]/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
   var rows = [].map.call(document.querySelectorAll('main .card tbody tr'), function (tr) {
     var c = tr.querySelector('td[data-s]');

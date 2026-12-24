@@ -137,6 +137,9 @@ T = {
 }
 
 
+SUR_LE_SITE = {"fr": "Les voir sur le site :", "en": "See them on the site:", "de": "Auf der Website ansehen:", "es": "Verlos en el sitio:", "it": "Vederle sul sito:"}
+
+
 # --------------------------------------------------------------------------- données
 def load_items(codes):
     items = []
@@ -202,7 +205,7 @@ def matches(item, sub):
 
 
 def plain(s):
-    s = unicodedata.normalize("NFD", s.lower().replace("ł", "l").replace("ß", "ss").replace("’", "'"))
+    s = unicodedata.normalize("NFD", s.lower().replace("ł", "l").replace("ß", "ss").replace("œ", "oe").replace("æ", "ae").replace("’", "'"))
     return "".join(c for c in s if not unicodedata.combining(c))
 
 
@@ -316,7 +319,8 @@ def compose(sub, items, seen, today):
     if not pro:
         more_rel = max(0, len(rel) - len(shown_rel))
         if more_rel or fail:
-            parts.append(f"<p style='color:#55566e'>{esc(t['free_more'].format(k=more_rel, m=len(fail)))}</p>")
+            parts.append(f"<p style='color:#55566e'>{esc(t['free_more'].format(k=more_rel, m=len(fail)))} "
+                         f"<a href='{esc(page_du_site(sub))}' style='color:#2a2e78'>{esc(SUR_LE_SITE[lang].rstrip(' :'))}</a></p>")
         link = checkout_link("pro", sub)
         if link:
             parts.append(f"<p><a href='{esc(link)}' style='display:inline-block;background:#c98f2c;color:#16173a;padding:9px 16px;"
@@ -333,12 +337,29 @@ def compose(sub, items, seen, today):
     lines = [t["hello"].format(where=where), ""]
     for x in shown_rel:
         lines.append(f"- {x.get('deadline')} · {x.get('buyer')} · {(x.get('title') or '')[:120]} · {x.get('url')}")
+    if not pro and (fail or len(rel) > len(shown_rel)):
+        lines.append(f"{t['free_more'].format(k=len(rel) - len(shown_rel), m=len(fail))} {SUR_LE_SITE[lang]} {page_du_site(sub)}")
     if pro:
         for x in fail[:150]:
             lines.append(f"- [{t['fail'][:12]}] {x.get('published')} · {x.get('buyer')} · {(x.get('title') or '')[:120]} · {x.get('url')}")
     lines += ["", t["why_get"], f"{t['manage']}: {CFG['portal_url']}", t["sources"]]
     att = csv_attachment(rel, fail) if (pro and (rel or fail)) else None
     return subject, body, "\n".join(lines), att, len(rel), len(fail)
+
+
+def page_du_site(sub):
+    """Page publique qui montre les mêmes marchés, filtrée comme l'abonnement quand c'est possible."""
+    slug, sec, q = COUNTRIES[sub["country"]][1], sub.get("sector") or "all", {}
+    chemin = f"/{LOCAL[sub['country']]}/tenders/{slug}/" if sub["country"] in LOCAL else f"/tenders/{slug}/"
+    if sec != "all":
+        if sub["country"] == "FRA" and any(s[0] == sec for s in SECTORS):  # une page par secteur, en France seulement
+            chemin += f"{sec}/"
+        else:
+            q["s"] = sec
+    mots = (sub.get("keywords") or "").strip()
+    if mots and "," not in mots:  # le filtre de la page cherche tous les mots ; une virgule voudrait dire « ou »
+        q["q"] = mots
+    return CFG["site"] + chemin + ("?" + urllib.parse.urlencode(q) if q else "")
 
 
 def checkout_link(plan, sub):

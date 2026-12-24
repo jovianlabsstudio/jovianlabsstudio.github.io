@@ -38,6 +38,31 @@ class ContactAcheteur(unittest.TestCase):
         self.assertEqual((ligne["department"], ligne["buyer_contact"]), ("33", "marches@commune-x.fr"))
 
 
+class LettresCollees(unittest.TestCase):
+    def test_oeuvre_s_ecrit_de_deux_facons(self):
+        """« maîtrise d'œuvre » et « maitrise d'oeuvre » : les deux écritures se croisent dans les avis."""
+        for titre, mot in (("Marché de MAITRISE D'OEUVRE", "maîtrise d'œuvre"), ("Gros œuvre", "gros oeuvre")):
+            self.assertTrue(alerts.matches(dict(ECHEC, title=titre), dict(country="FRA", sector="all", keywords=mot)), titre)
+
+
+class PageDuSite(unittest.TestCase):
+    """L'offre gratuite ne liste pas les procédures infructueuses dans l'e-mail : elle mène à la page publique qui les montre."""
+
+    def test_page_du_pays_du_secteur_et_du_mot_cle(self):
+        for sub, attendu in ((dict(country="FRA", sector="assurance-finance", keywords="Gironde"), "/tenders/france/assurance-finance/?q=Gironde"),
+                             (dict(country="FRA", sector="travaux", keywords="peinture Gironde, plâtrerie Gironde"), "/tenders/france/travaux/"),  # le filtre de la page ne connaît pas « ou »
+                             (dict(country="FRA", sector="all", keywords=""), "/tenders/france/"),
+                             (dict(country="DEU", sector="travaux", keywords=""), "/de/tenders/germany/?s=travaux"),
+                             (dict(country="ROU", sector="autres", keywords="IT"), "/tenders/romania/?s=autres&q=IT")):
+            self.assertEqual(alerts.page_du_site(sub), "https://jovianlabsstudio.com" + attendu)
+
+    def test_le_lien_est_dans_l_offre_gratuite_seulement(self):
+        lien = "https://jovianlabsstudio.com/tenders/france/assurance-finance/"
+        self.assertIn(lien, courriel("free")[1])
+        self.assertIn(lien, courriel("free")[2])  # version texte
+        self.assertNotIn(lien, courriel("pro")[1])
+
+
 class AjoutDesContacts(unittest.TestCase):
     def test_chaque_source_est_interrogee_avec_ses_propres_numeros(self):
         items = [dict(key="F|1-2027", source="TED", url="https://ted.europa.eu/en/notice/-/detail/1-2027"),

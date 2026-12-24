@@ -52,7 +52,7 @@ def famille_presente(titre, nom):
 
 
 def lots(avis):
-    """Résultat de chaque lot d'un avis d'attribution : titre, type d'assurance, resté sans aucune offre ou non."""
+    """Résultat de chaque lot d'un avis d'attribution : titre, type d'assurance, resté sans aucune offre ou non, nombre d'offres s'il est attribué."""
     try:
         d = json.loads(avis["donnees"]) if isinstance(avis["donnees"], str) else (avis["donnees"] or {})
     except ValueError:
@@ -69,9 +69,11 @@ def lots(avis):
             motif = next((text(m.get("efbc:DecisionReasonCode")) for m in as_list(r.get("efac:DecisionReason"))), None)
             offres = next((text(s.get("efbc:StatisticsNumeric")) for s in as_list(r.get("efac:ReceivedSubmissionsStatistics"))
                            if text(s.get("efbc:StatisticsCode")) == "tenders"), None)
-            zero = text(r.get("cbc:TenderResultCode")) == "clos-nw" and (motif == "no-rece" or (motif in (None, "other") and offres == "0"))
+            statut = text(r.get("cbc:TenderResultCode"))
+            n = int(offres) if statut == "selec-w" and re.fullmatch(r"\d+", offres or "") and int(offres) else None
+            zero = statut == "clos-nw" and (motif == "no-rece" or (motif in (None, "other") and offres == "0"))
             titre = html.unescape(titre or avis.get("objet") or "")
-            out.append(dict(titre=titre, famille=famille(titre), zero=zero))
+            out.append(dict(titre=titre, famille=famille(titre), zero=zero, offres=n))
     return out
 
 
@@ -146,12 +148,14 @@ STYLE = """<style>.barres{background:var(--card);border:1px solid var(--line);bo
 
 
 def ecrire(out, attributions, appels, today):
-    lignes, par, total, zeros = [], defaultdict(lambda: [0, 0]), 0, 0
+    lignes, par, total, zeros, attribues, seuls = [], defaultdict(lambda: [0, 0]), 0, 0, 0, 0
     for a in attributions:
         L = lots(a)
         for x in L:
             par[x["famille"]][0] += 1
             par[x["famille"]][1] += x["zero"]
+            attribues += x["offres"] is not None
+            seuls += x["offres"] == 1
         total += len(L)
         vides = [x["titre"] for x in L if x["zero"]]
         zeros += len(vides)
@@ -194,7 +198,8 @@ def ecrire(out, attributions, appels, today):
             "aucune offre sur au moins un lot. Voici la liste, tirée des avis officiels et mise à jour chaque lundi.</p>"
             f"<div class='kpis'><div class='kpi'><b>{zeros} lot{'s' if zeros > 1 else ''} sur {nb(total)}</b><span>sans aucune offre, soit {pct(zeros, total)}</span></div>"
             f"<div class='kpi'><b>{acheteurs}</b><span>acheteurs publics concernés</span></div>"
-            f"<div class='kpi'><b>{pct(biens[1], biens[0])}</b><span>des lots « dommages aux biens »</span></div></div>"
+            f"<div class='kpi'><b>{pct(biens[1], biens[0])}</b><span>des lots « dommages aux biens » sans aucune offre</span></div>"
+            f"<div class='kpi'><b>{pct(seuls, attribues)}</b><span>des lots attribués n'ont reçu qu'une seule offre ({nb(seuls)} sur {nb(attribues)})</span></div></div>"
             f"<p class='small'>Mise à jour le {en_lettres(today)}. Tous métiers confondus, {TOUS_METIERS[0]} des lots n'ont reçu aucune offre ({TOUS_METIERS[1]}).</p>"
             f"<h2>Part des lots sans aucune offre, par type d'assurance</h2><div class='barres'>{graphe}</div>"
             f"<h2>La liste, du plus récent au plus ancien</h2><div id='tf' class='tf' data-t='{esc(json.dumps(filtre, ensure_ascii=False))}'></div>"

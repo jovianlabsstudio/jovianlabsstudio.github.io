@@ -52,6 +52,10 @@ class Lots(unittest.TestCase):
     def test_tous_les_lots_comptent_au_denominateur(self):
         self.assertEqual(len(assurance.lots(A)), 3)
 
+    def test_nombre_d_offres_des_lots_attribues_seulement(self):
+        a = avis("26-8", "2026-12-20", "Y", [lot("LOT-1", "Cyber", offres="1"), lot("LOT-2", "Véhicules", offres="4"), lot("LOT-3", "Cyber", "clos-nw", "other", "0"), lot("LOT-4", "Cyber", offres="0")])
+        self.assertEqual([x["offres"] for x in assurance.lots(a)], [1, 4, None, None])  # zéro offre sur un lot attribué : saisie sans valeur
+
     def test_avis_illisible(self):
         self.assertEqual(assurance.lots(dict(A, donnees="{")), [])
 
@@ -107,6 +111,7 @@ class Page(unittest.TestCase):
         self.assertNotIn("&amp;#039;", h)
         self.assertIn("1 lot sur 3", h)
         self.assertIn("Depuis le 1er mai 2026", h)
+        self.assertRegex(h, r"0,0.%</b><span>des lots attribués n'ont reçu qu'une seule offre \(0 sur 1\)")
         self.assertNotIn(" %<", h)  # espace insécable avant le signe
         self.assertNotRegex(h, r"[\w.]+@(?!jovianlabsstudio)")
 
