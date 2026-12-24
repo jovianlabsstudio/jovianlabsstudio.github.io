@@ -159,17 +159,19 @@ def privacy():
             "language), and use them only to send the alerts, through Resend (EU region). You can unsubscribe at any time "
             "from the customer portal or by replying to any alert.</p>"
             "<h2>Image analysis</h2><p>The free scale-check tool runs entirely in your browser: images never leave your "
-            "computer. Paid analyses run on Apify under your own Apify account; we do not keep your images.</p>"
+            "computer. Paid analyses run on Apify under your own Apify account; we do not keep your images. An image you send us by e-mail "
+            "for a free trial is used only for that trial and deleted once you have the report.</p>"
             "<h2>Messages to professionals</h2><p>We sometimes write to professionals (tender consultants, insurers, companies that have already won "
-            "public contracts) about our tender data, at a business address published on their own website or in an official contract award notice "
-            "(BOAMP, TED). We keep the name of the firm, this address, the page or notice where it is published and the "
+            "public contracts, microscopy laboratories) about our tender data or our image analysis, at a business address published on their own "
+            "website, on a partner's website or in an official contract award notice (BOAMP, TED). We keep the name of the firm, this address, the page or notice where it is published and the "
             "dates of our messages, on the basis of our legitimate interest, for at most 12 months after our last message. Reply “stop” and we "
             "do not write again: the address then stays only in our do-not-contact list.</p>"
             "<p lang='fr'><b>En français.</b> Nous écrivons parfois à des professionnels (consultants en appels d'offres, assureurs, entreprises ayant "
-            "déjà remporté un marché public) au sujet de nos données sur les marchés publics, à une adresse professionnelle publiée sur leur propre site "
-            "ou dans un avis officiel d'attribution (BOAMP, TED). Nous conservons le nom de la structure, cette "
+            "déjà remporté un marché public, laboratoires de microscopie) au sujet de nos données sur les marchés publics ou de notre analyse d'images, "
+            "à une adresse professionnelle publiée sur leur propre site, sur celui d'un partenaire ou dans un avis officiel d'attribution (BOAMP, TED). Nous conservons le nom de la structure, cette "
             "adresse, la page ou l'avis où elle est publiée et les dates de nos messages, sur la base de notre intérêt légitime, au plus 12 mois après le "
             "dernier message. Répondez « stop » et nous ne vous écrirons plus : l'adresse reste alors seulement dans notre liste d'opposition. "
+            "Une image envoyée par e-mail pour un essai gratuit sert seulement à cet essai et est supprimée une fois le rapport remis. "
             "Vous pouvez aussi demander l'accès, la rectification ou l'effacement de vos données à l'adresse ci-dessous, ou saisir la CNIL "
             "(cnil.fr).</p>"
             "<h2>Google data</h2><p>Our internal reporting reads Google Search Console statistics for this website only "
@@ -177,7 +179,7 @@ def privacy():
             "<h2>Contact</h2><p>For any request about your data (access, correction, deletion): "
             "<a href='mailto:contact@jovianlabsstudio.com'>contact@jovianlabsstudio.com</a>.</p>")
     write("/privacy/", shell("en", "/privacy/", "Privacy policy · Jovian Labs",
-                             "How Jovian Labs handles data: no cookies, alerts via Polar and Resend, images never stored.", body))
+                             "How Jovian Labs handles data: no cookies, alerts via Polar and Resend, your images are not kept.", body))
 
 
 def mentions(e):
