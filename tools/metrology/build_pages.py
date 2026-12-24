@@ -1,7 +1,8 @@
 """Pages « Metrology » du site (statiques) : hub, granulométrie + dépistage nano, porosité, guide de la définition UE.
 
 python tools/metrology/build_pages.py  (depuis la racine du dépôt) -> metrology/**/index.html, metrologie/…, metrology/sitemap.xml
-Contenu rédigé à la main ici ; les rapports d'exemple sont dans metrology/examples/ (démos synthétiques).
+Contenu rédigé à la main ici ; les rapports d'exemple sont dans metrology/examples/ : démos synthétiques, et vraies images TEM
+sous licence CC BY 4.0 (toujours citer les auteurs, voir samples/CREDITS.txt).
 """
 import datetime as dt
 import json
@@ -44,6 +45,9 @@ COST = ("What does it cost?", "1 US dollar per image, never more than 5 US dolla
 SEND = ("How do I send my images, and who can see them?", "Click Upload in the form to pick files on your computer, or paste direct "
         "links. Uploaded files are stored in your own Apify account, your run reads them there, and you can delete them at any "
         "time. We do not receive a copy.")
+PSDI = '<a href="https://data-collections.psdi.ac.uk/records/sgvf0-j3g53">PSDI sgvf0-j3g53</a>'
+CCBY = '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
+TEM_PDF = "/metrology/examples/tem-gold-spheres-report.pdf"
 SUB = {"hub": "", "ps": "particle-size/", "po": "porosity/", "fi": "fiber-diameter/"}
 
 
@@ -118,8 +122,12 @@ report. Write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>"""
 
     # ------------------------------------------------------------------ particle size
     faq = [
-        ("Which images can I use?", "SEM or TEM images of one sample, all at the same magnification, as TIFF, PNG or JPG. Original "
-         "Zeiss or Thermo Fisher TIFF files are calibrated from their metadata; otherwise give the scale bar length or the pixel size."),
+        ("Which images can I use?", "SEM or TEM images of one sample, all at the same magnification, as TIFF, PNG or JPG, up to 26 "
+         "megapixels each. Original Zeiss or Thermo Fisher TIFF files are calibrated from their metadata; otherwise give the scale bar "
+         "length or the pixel size."),
+        ("Does it work on bright-field TEM images?", "Yes. The tool works out from the images whether the particles are darker or "
+         "brighter than the background, and the report says which. You can also set it by hand. Check the control sheet when there is "
+         "strong diffraction contrast or a lacey carbon film."),
         ("How many particles should I measure?", "At least 300 for a size distribution and 500 for the nanomaterial screening. The "
          "report shows the precision reached on D50 and how many particles a ±2 % precision would need."),
         ("Is the nanomaterial verdict a regulatory determination?", "No. It screens criterion (a) of the EU definition on the particles "
@@ -128,7 +136,7 @@ report. Write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div>"""
         SEND, COST,
     ]
     body = f"""<h1>SEM/TEM particle size analysis with EU nanomaterial screening</h1>
-<p class="lede">Turn electron microscope images into a particle size distribution report in about ten seconds per image:
+<p class="lede">Turn SEM or TEM images into a particle size distribution report, usually in 5 to 30 seconds per image:
 D10, D50 and D90 with 95% confidence intervals, minimum and maximum Feret diameters, shape factors, nine automatic quality checks
 and a screening against the EU definition of nanomaterial.</p>
 <p><a class="btn pro" href="{APIFY_PS}">Run it on Apify</a><a class="btn ghost" href="/metrology/examples/particle-size-demo-report.pdf">Example report (PDF)</a></p>
@@ -138,6 +146,16 @@ number, have at least one external dimension between 1 and 100 nm. Each run repo
 diameter is 100 nm or less, a Wilson confidence interval, a wider interval that adds calibration error and edge blur, the median
 minimum Feret, and a verdict: <b>meets</b>, <b>not met</b>, or <b>borderline</b> when the interval includes 50%.
 <a href="/metrology/eu-nanomaterial-definition/">Read the guide</a>.</p>
+<h2>SEM and TEM, spheres and rods</h2>
+<p>Particles can be brighter than the background (SEM, dark-field STEM) or darker (bright-field TEM): the tool works it out from
+the images. The pixel size comes from Zeiss or Thermo Fisher metadata, from the scale bar of the data band, graduated Hitachi scales
+included, or from a bar drawn on the image. For nanorods, the minimum Feret diameter is the width and the maximum Feret diameter
+the length.</p>
+<p><img src="/metrology/examples/tem-control-sheet.jpg" alt="Bright-field TEM images of gold nanospheres and nanorods with the
+outlines found by the tool" style="max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)"></p>
+<p class="small">Real bright-field TEM images of gold nanoparticles with the outlines found by the tool. Blue: measured. Grey: cut by
+the image edge or the scale bar, left out. Images: Andrew Stewart and Natalia Da Silva De Sa, {PSDI}, {CCBY}; reduced, outlines
+added. <a href="{TEM_PDF}">Full report on the spheres (PDF)</a>.</p>
 <h2>What you get</h2>
 <div class="card"><table><thead><tr><th>Output</th><th>Content</th></tr></thead><tbody>
 <tr><td>PDF report</td><td>Results and confidence intervals, nanomaterial screening, distribution and cumulative curve, results per
@@ -147,10 +165,18 @@ image, quality checks, method, traceability</td></tr>
 <tr><td>JSON and dataset row</td><td>All statistics in machine-readable form, for scripts, spreadsheets and AI agents</td></tr>
 </tbody></table></div>
 <h2>Accuracy</h2>
-<ul><li>Synthetic SEM images with known sizes (the free demo): 580 particles measured for 578 present, D50 within +3.7% of the truth.</li>
-<li>Nanomaterial screening on synthetic samples with a known share at or below 100 nm (96%, 70%, 62%, 10%): measured within 1 to 6
-points, always inside the reported interval; the 62% sample is correctly reported as borderline.</li>
-<li>Limit: strongly agglomerated powders read high, and the agglomerate check turns amber or red.</li></ul>
+<ul><li><b>Real TEM images.</b> On four images of gold nanoparticles whose outlines were traced by hand by the authors of the
+dataset, 252 of the 255 whole particles were measured; the three others touch the scale bar or the image edge. No fragment was
+counted as a particle. The median difference in diameter from the hand-traced outline is −0.4 to +0.9% depending on the image.
+These images were also used to tune the tool.</li>
+<li><b>Synthetic SEM images with known sizes</b> (the free demo): 580 particles measured for 578 present; D10 +0.7%, D50 +1.2%,
+D90 +0.9%.</li>
+<li><b>Touching particles</b> (synthetic samples where most particles touch): D50 reads 1 to 3% high, and up to 15% of the particles
+are flagged or merged.</li>
+<li><b>Nanomaterial screening</b> on five synthetic samples with a known share at or below 100 nm (99%, 72%, 54%, 29%, 14%): measured
+within 4 points, always inside the reported interval; the 54% sample is reported as borderline.</li>
+<li><b>Limit:</b> particles piled up in several layers (fumed silica, carbon black) cannot be told apart on one image; the
+agglomerate check then turns amber or red.</li></ul>
 <h2>Control sheet from the demo</h2>
 <p><img src="/metrology/examples/particle-size-control-sheet.jpg" alt="Synthetic SEM images with detected particle outlines"
 style="max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)"></p>
@@ -267,6 +293,8 @@ style="max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line
          "between metadata and bar reveals a wrong file, a resized image or a calibration problem before it ruins a measurement."),
         ("Are my images uploaded?", "No. Everything runs in your browser with JavaScript; the files are read locally and nothing is "
          "sent to a server. You can disconnect from the internet after the page has loaded."),
+        ("Which scale bars does it find?", "Solid bars and bars with end ticks in the data band, graduated scales (Hitachi), measured "
+         "from the first to the last tick, and white or black bars drawn on the image itself, as on most TEM exports."),
         ("Can it read the number printed next to the bar?", "Not yet: type the bar length once for the whole folder (or leave it "
          "empty for original Zeiss or Thermo Fisher TIFF files, which carry their calibration)."),
     ]
@@ -280,7 +308,7 @@ style="max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line
             '<script src="/assets/scale-check.js" defer></script>')
     body = f"""<h1>SEM scale bar &amp; pixel-size check</h1>
 <p class="lede">Drop a folder of SEM or TEM images: the page reads the pixel size stored by Zeiss and Thermo Fisher (FEI)
-microscopes, finds and measures the scale bar in the data band, cross-checks the two, flags mixed magnifications and lets you
+microscopes, finds and measures the scale bar, in the data band or drawn on the image, cross-checks the two, flags mixed magnifications and lets you
 download each image with a clean scale bar. <b>Free, and your images never leave your computer.</b></p>
 <div id="drop"><p><b>Drop images here</b> or <label style="text-decoration:underline;cursor:pointer">choose files
 <input id="files" type="file" multiple accept=".tif,.tiff,.png,.jpg,.jpeg,.bmp" style="display:none"></label></p>
@@ -402,6 +430,8 @@ def build_asia():
         rows = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in t["out_rows"])
         body = (f'<h1>{t["h1"]}</h1><p class="lede">{t["lede"]}</p>{btns(APIFY_PS, "particle-size-demo-report.pdf")}'
                 f'<h2>{t["nano_h"]}</h2><p>{t["nano_p"].format(guide="/metrology/eu-nanomaterial-definition/")}</p>'
+                f'<h2>{t["tem_h"]}</h2><p>{t["tem_p"]}</p><p><img src="/metrology/examples/tem-control-sheet.jpg" alt="{t["tem_alt"]}" {img}></p>'
+                f'<p class="small">{t["tem_cap"].format(psdi=PSDI, cc=CCBY)} <a href="{TEM_PDF}">{t["tem_rep"]}</a></p>'
                 f'<h2>{t["out_h"]}</h2><div class="card"><table><thead><tr><th>{t["out_th"][0]}</th><th>{t["out_th"][1]}</th></tr></thead>'
                 f'<tbody>{rows}</tbody></table></div><h2>{t["acc_h"]}</h2>{li(t["acc"])}'
                 f'<h2>{c["sheet_h"]}</h2><p><img src="/metrology/examples/particle-size-control-sheet.jpg" alt="{t["alt"]}" {img}></p>'

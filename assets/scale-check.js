@@ -65,48 +65,122 @@
     return best;
   }
 
-  function detectScalebarPx(g, w, h, bh) {
-    if (!bh) return 0;
-    var y0 = h - bh, H = bh, W = w, bin = new Uint8Array(H * W), lab = new Int32Array(H * W), best = 0, id = 0;
-    for (var r = 0; r < H; r++) for (var c = 0; c < W; c++) bin[r * W + c] = g[(y0 + r) * w + c] > 0.5 ? 1 : 0;
-    var stack = new Int32Array(H * W);
-    for (var p = 0; p < H * W; p++) {
+  // connected components (8 neighbours) of a W x H mask
+  function components(bin, W, H) {
+    var lab = new Int32Array(W * H), stack = new Int32Array(W * H), out = [];
+    for (var p = 0; p < W * H; p++) {
       if (!bin[p] || lab[p]) continue;
-      id++;
-      var top = 0, rmin = H, rmax = -1, cmin = W, cmax = -1, pix = [];
+      var id = out.length + 1, top = 0, o = { r0: H, r1: -1, c0: W, c1: -1, pix: [] };
       stack[top++] = p; lab[p] = id;
       while (top) {
         var q = stack[--top], qr = (q / W) | 0, qc = q - qr * W;
-        pix.push(q);
-        if (qr < rmin) rmin = qr; if (qr > rmax) rmax = qr; if (qc < cmin) cmin = qc; if (qc > cmax) cmax = qc;
+        o.pix.push(q);
+        if (qr < o.r0) o.r0 = qr; if (qr > o.r1) o.r1 = qr; if (qc < o.c0) o.c0 = qc; if (qc > o.c1) o.c1 = qc;
         for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
-          var nr = qr + dr, nc = qc + dc;
-          if (nr < 0 || nc < 0 || nr >= H || nc >= W) continue;
-          var nq = nr * W + nc;
-          if (bin[nq] && !lab[nq]) { lab[nq] = id; stack[top++] = nq; }
+          var nr = qr + dr, nc = qc + dc, nq = nr * W + nc;
+          if (nr < 0 || nc < 0 || nr >= H || nc >= W || !bin[nq] || lab[nq]) continue;
+          lab[nq] = id; stack[top++] = nq;
         }
       }
-      if (rmin === 0 || rmax === H - 1) continue;          // touches the band edge: image remnant, not the bar
-      var cw = cmax - cmin + 1;
-      if (cw < 15) continue;
-      var sub = new Uint8Array(H * W);
-      for (var k = 0; k < pix.length; k++) sub[pix[k]] = 1;   // this component only
+      o.h = o.r1 - o.r0 + 1; o.w = o.c1 - o.c0 + 1; o.area = o.pix.length;
+      out.push(o);
+    }
+    return out;
+  }
+
+  function median(v) {
+    var s = v.slice().sort(function (a, b) { return a - b; }), n = s.length;
+    return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  }
+
+  // graduated scale (Hitachi): identical, evenly spaced ticks; distance from the first to the last one
+  function ticksPx(comps) {
+    var marks = comps.filter(function (o) { return o.h >= 4 && o.h >= 1.5 * o.w && o.area / (o.h * o.w) > 0.85; });
+    var best = 0;
+    marks.forEach(function (m) {
+      var xs = marks.filter(function (k) {
+        return Math.abs(k.r0 - m.r0) <= 1 && Math.abs(k.h - m.h) <= Math.max(1, 0.1 * m.h) && Math.abs(k.w - m.w) <= Math.max(1, 0.34 * m.w);
+      }).map(function (k) { return (k.c0 + k.c1) / 2; }).sort(function (a, b) { return a - b; });
+      if (xs.length < 6) return;
+      var gaps = [];
+      for (var i = 1; i < xs.length; i++) gaps.push(xs[i] - xs[i - 1]);
+      var step = median(gaps);
+      if (step < 2 * m.w || gaps.some(function (d) { return Math.abs(d - step) > Math.max(1.5, 0.05 * step); })) return;
+      best = Math.max(best, xs[xs.length - 1] - xs[0]);
+    });
+    return best;
+  }
+
+  function detectScalebarPx(g, w, h, bh) {
+    if (!bh) return 0;
+    var y0 = h - bh, H = bh, W = w, bin = new Uint8Array(H * W), best = 0;
+    for (var i = 0; i < H * W; i++) bin[i] = g[y0 * w + i] > 0.5 ? 1 : 0;
+    var comps = components(bin, W, H), graduated = ticksPx(comps);
+    if (graduated) return graduated;
+    var minLen = Math.max(15, 0.02 * W);                    // shorter: a dash in the text, not the bar
+    comps.forEach(function (o) {
+      if (o.r0 === 0 || o.r1 === H - 1) return;             // touches the band edge: image remnant, not the bar
+      var cw = o.w;
+      if (cw < minLen) return;
+      var sub = new Uint8Array(o.h * cw);                   // this component only
+      o.pix.forEach(function (q) { var r = (q / W) | 0; sub[(r - o.r0) * cw + (q - r * W - o.c0)] = 1; });
       var t = 0;
-      for (var rr = rmin; rr <= rmax; rr++) if (longestRun(sub, W, rr, cmin, cmax) >= 0.9 * cw) t++;
-      if (t === 0 || t > Math.max(3, 0.25 * cw)) continue;
+      for (var rr = 0; rr < o.h; rr++) if (longestRun(sub, cw, rr, 0, cw - 1) >= 0.9 * cw) t++;
+      if (t === 0 || t > Math.max(3, 0.25 * cw)) return;
       var tick = new Uint8Array(cw);
       for (var cc = 0; cc < cw; cc++) {
         var s = 0;
-        for (var r2 = rmin; r2 <= rmax; r2++) s += sub[r2 * W + cmin + cc];
+        for (var r2 = 0; r2 < o.h; r2++) s += sub[r2 * cw + cc];
         tick[cc] = s > t + 2 ? 1 : 0;
       }
       var len = cw;
       if ((tick[0] || tick[1] || tick[2]) && (tick[cw - 1] || tick[cw - 2] || tick[cw - 3])) {
         var a = 0; while (a < cw && !tick[a]) a++; var lt = a; while (lt < cw && tick[lt]) lt++;
-        var b = cw - 1; while (b >= 0 && !tick[b]) b--; var rt = cw - 1 - b; while (b >= 0 && tick[b]) { b--; } rt = cw - 1 - b;
-        len = cw - (lt + rt) / 2;
+        var b = cw - 1; while (b >= 0 && !tick[b]) b--; while (b >= 0 && tick[b]) b--;
+        len = cw - (lt + (cw - 1 - b)) / 2;
       }
       if (len > best) best = len;
+    });
+    return best;
+  }
+
+  // scale bar drawn on the image itself (most TEM exports): plain white or black horizontal bar near the top or bottom
+  function burnedInBarPx(g, W, H) {
+    var rules = [[0.02, 0.04, 0.03, 6, 0], [0.25, 0.06, 0.012, 15, 2]], best = 0;
+    for (var k = 0; k < 2 && !best; k++) {
+      var tol = rules[k][0], minRun = Math.max(12, Math.floor(rules[k][1] * W)), maxH = Math.max(3, rules[k][2] * H);
+      var ratio = rules[k][3], minText = rules[k][4];
+      [1, 0].forEach(function (tone) {
+        var ink = new Uint8Array(W * H), runs = new Uint8Array(W * H), any = false, i, r, c;
+        for (i = 0; i < W * H; i++) ink[i] = Math.abs(g[i] - tone) <= tol ? 1 : 0;
+        for (r = 0; r < H; r++) for (c = 0; c < W;) {
+          if (!ink[r * W + c]) { c++; continue; }
+          var e = c; while (e < W && ink[r * W + e]) e++;
+          if (e - c >= minRun) { runs.fill(1, r * W + c, r * W + e); any = true; }
+          c = e;
+        }
+        if (!any) return;
+        components(runs, W, H).forEach(function (o) {
+          var h = o.h, w = o.w, y0 = o.r0, y1 = o.r1 + 1, x0 = o.c0, x1 = o.c1 + 1, mid = (y0 + y1) / 2;
+          if (w < ratio * h || h > maxH || w > 0.6 * W || o.area / (w * h) < 0.9) return;
+          if (y0 < 2 || y1 > H - 2 || x0 < 2 || x1 > W - 2 || (mid >= 0.4 * H && mid <= 0.6 * H)) return;
+          var m = Math.max(3, h);
+          function share(a, b) {
+            var s = 0, n = 0;
+            for (var y = Math.max(0, a); y < Math.min(H, b); y++) for (var x = x0; x < x1; x++) { s += ink[y * W + x]; n++; }
+            return n ? s / n : 0;
+          }
+          if (share(y0 - m, y0 - 1) > 0.35 || share(y1 + 1, y1 + m) > 0.35) return;
+          var pad = Math.floor(Math.max(6 * h, 0.06 * H)), Y0 = Math.max(0, y0 - pad), Y1 = Math.min(H, y1 + pad);
+          var X0 = Math.max(0, x0 - Math.floor(w / 3)), X1 = Math.min(W, x1 + Math.floor(w / 3)), cw = X1 - X0, ch = Y1 - Y0;
+          var cut = new Uint8Array(cw * ch);
+          for (var y = 0; y < ch; y++) cut.set(ink.subarray((Y0 + y) * W + X0, (Y0 + y) * W + X1), y * cw);
+          var text = components(cut, cw, ch).filter(function (q) {
+            return q.h > 0.008 * H && q.h <= Math.max(5 * h, 0.05 * H) && q.w <= 0.4 * w && q.area >= 6;
+          }).length;
+          if (text >= minText && w > best) best = w;
+        });
+      });
     }
     return best;
   }
@@ -173,7 +247,7 @@
       r.status = r.disc < 0.01 ? "ok" : (r.disc < 0.03 ? "warn" : "bad");
       r.note = (r.disc < 0.01 ? "metadata and scale bar agree" : "metadata and scale bar differ by " + (100 * r.disc).toFixed(1) + " %");
     } else if (r.meta) { r.status = "ok"; r.note = r.barPx ? "metadata (type the bar length to cross-check)" : "metadata only"; }
-    else if (r.pxBar) { r.status = "ok"; r.note = "scale bar only"; }
+    else if (r.pxBar) { r.status = "ok"; r.note = r.onImage ? "scale bar drawn on the image" : "scale bar only"; }
     else if (r.barPx) { r.status = "warn"; r.note = "bar found (" + r.barPx.toFixed(1) + " px): type its length above"; }
     else { r.status = "bad"; r.note = "no metadata and no scale bar found"; }
   }
@@ -254,9 +328,9 @@
       chain = chain.then(function () {
         prog.textContent = "Reading " + (k + 1) + " / " + list.length + ": " + f.name;
         return f.arrayBuffer().then(function (buf) { return Promise.resolve(decode(f, buf)); }).then(function (img) {
-          var g = gray(img), bh = detectDatabar(g, img.w, img.h);
+          var g = gray(img), bh = detectDatabar(g, img.w, img.h), bar = detectScalebarPx(g, img.w, img.h, bh);
           rows.push({ name: f.name, w: img.w, h: img.h, bh: bh, rgba: img.rgba, meta: metadata(img.ifd, img.w),
-                      barPx: detectScalebarPx(g, img.w, img.h, bh) });
+                      barPx: bar || burnedInBarPx(g, img.w, img.h - bh), onImage: !bar });
         }).catch(function (e) {
           rows.push({ name: f.name, w: 0, h: 0, bh: 0, rgba: null, meta: null, barPx: 0, error: "could not read: " + e.message });
         }).then(render);
@@ -265,7 +339,7 @@
     chain.then(function () { prog.textContent = ""; });
   }
 
-  window.JLScale = { detectDatabar: detectDatabar, detectScalebarPx: detectScalebarPx, metadata: metadata, rows: rows };
+  window.JLScale = { detectDatabar: detectDatabar, detectScalebarPx: detectScalebarPx, burnedInBarPx: burnedInBarPx, metadata: metadata, rows: rows };
   document.addEventListener("DOMContentLoaded", function () {
     var inp = document.getElementById("files"), drop = document.getElementById("drop");
     inp.addEventListener("change", function () { handle(inp.files); inp.value = ""; });
