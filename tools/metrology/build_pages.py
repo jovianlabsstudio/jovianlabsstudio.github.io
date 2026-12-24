@@ -201,8 +201,8 @@ image list: it analyses three synthetic images and compares the result with the 
         ("Does it separate gas pores from lack-of-fusion pores?", "It types each pore from its roundness: round (gas or keyhole), "
          "irregular (likely lack of fusion) or intermediate. The thresholds are adjustable because they depend on the alloy and "
          "process; typing on a 2D section is indicative."),
-        ("What about mounting resin and uneven lighting?", "Large dark regions touching the field border are excluded from the material, "
-         "and uneven illumination is corrected before thresholding."),
+        ("What about mounting resin and uneven lighting?", "Dark regions that run along the field border are excluded from the material, "
+         "even when they cover most of the image, as on a thin coating. Uneven illumination is corrected before thresholding."),
         SEND, COST,
     ]
     body = f"""<h1>Porosity analysis of polished cross-sections</h1>
@@ -212,8 +212,9 @@ largest pores with their position, the share of round and lack-of-fusion pores, 
 <p><a class="btn pro" href="{APIFY_PO}">Run it on Apify</a><a class="btn ghost" href="/metrology/examples/porosity-demo-report.pdf">Example report (PDF)</a></p>
 <h2>Built for porosity, not adapted from a generic tool</h2>
 <ul>
-<li><b>Prudent threshold.</b> The lower of the Otsu threshold and the noise limit of the material, so that grain contrast and polishing
-scratches are not counted as pores when porosity is low. The report states how much the result moves if the threshold moves.</li>
+<li><b>Prudent threshold.</b> Otsu when the pores stand clearly apart from the material, the noise limit of the material otherwise, so
+that grain contrast and polishing scratches are not counted as pores when porosity is low. The report states how much the result moves
+if the threshold moves.</li>
 <li><b>Illumination correction</b> for the darker corners of optical microscopes.</li>
 <li><b>Mounting resin excluded</b> instead of being counted as a giant pore.</li>
 <li><b>Field statistics</b> as in quantitative metallography: mean, 95% confidence interval, relative accuracy %RA and the number of
@@ -225,7 +226,8 @@ fields needed for 10%.</li>
 <tr><td class="num">2.17%</td><td class="num">2.19%</td><td class="num">104 of 104</td><td class="num">152.7 µm (true 152.8)</td></tr>
 <tr><td class="num">6.16%</td><td class="num">6.21%</td><td class="num">244 of 244</td><td class="num">153.7 µm (true 154.0)</td></tr>
 </tbody></table></div>
-<p class="small">With corners 35% darker, the illumination correction gives 2.17% for a true 2.14%, where a plain threshold reads 1.83%.</p>
+<p class="small">With corners 35% darker, the illumination correction gives 2.17% for a true 2.14%, where a plain threshold reads 1.83%.
+On very porous sections, it measures 30.04% for a true 30.04% and 44.91% for a true 45.02%.</p>
 <h2>Control sheet from the demo</h2>
 <p><img src="/metrology/examples/porosity-control-sheet.jpg" alt="Synthetic cross-sections with pores outlined by type"
 style="max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)"></p>
