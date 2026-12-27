@@ -177,7 +177,7 @@ def relaunched_calls(today=None, cpv_prefixes=None, page_size=100, log=None):
                 estimatedValue=None,
                 currency=None,
                 reasonCode="relaunch",
-                reason="Open call relaunching a procedure declared unsuccessful (no suitable tenders)",
+                reason="Open call relaunching an earlier procedure that ended without an award",
                 relaunchInTitle=any(w in title.lower() for w in ("infructu", "relance")),
                 relaunchEvidence=preuve,
                 tendersReceived=None,
