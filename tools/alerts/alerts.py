@@ -2,6 +2,7 @@
 
 Abonnés : abonnements actifs Polar (produits « free » et « pro » de config.json, champs personnalisés country / sector /
 keywords / language). Envoi : API Resend. Nouveautés : éléments jamais vus (state/seen.json, mis à jour après envoi).
+Une tournée par semaine, le lundi à 7 h 30 (state/envoi.json) ; aux autres passages, seulement les nouveaux inscrits.
 
 python alerts.py --preview FRA --sector informatique --lang fr --plan pro   -> preview/*.html (aucun envoi)
 python alerts.py --test-to adresse@exemple.com --country FRA --plan pro      -> envoi d'un seul e-mail de test
@@ -19,9 +20,11 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / "config.json").read_text())
@@ -30,6 +33,7 @@ from build import COUNTRIES, LOCAL, SECTOR_I18N, SECTORS, country_name, notice_u
 from tenderslib import boamp, ted  # noqa: E402
 
 UA = "jovianlabs-alerts/1.0"
+PARIS, UTC = ZoneInfo("Europe/Paris"), dt.timezone.utc
 SECTOR_LABEL = {s[0]: (s[1], s[2]) for s in SECTORS}
 SECTOR_LABEL["autres"] = ("Autres", "Other")
 COUNTRY_FR = {"FRA": "France", "DEU": "Allemagne", "ITA": "Italie", "ESP": "Espagne", "POL": "Pologne", "ROU": "Roumanie",
@@ -167,6 +171,28 @@ def save_seen(seen, today):
     seen = {k: v for k, v in seen.items() if v >= cutoff}
     (HERE / "state").mkdir(exist_ok=True)
     (HERE / "state" / "seen.json").write_text(json.dumps(seen, sort_keys=True, indent=0))
+
+
+def load_envoi():
+    """Mémoire de la dernière tournée : son lundi, et l'heure à laquelle les abonnés ont été lus. Le dépôt est public : jamais d'adresse ici."""
+    f = HERE / "state" / "envoi.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def save_envoi(etat):
+    (HERE / "state").mkdir(exist_ok=True)
+    (HERE / "state" / "envoi.json").write_text(json.dumps(etat, sort_keys=True))
+
+
+def heure_d_envoi(maintenant):
+    """None aux heures de bureau (tout de suite), sinon 7 h 30, heure de Paris, le prochain jour ouvré."""
+    ici = maintenant.astimezone(PARIS)
+    if ici.weekday() < 5 and dt.time(7, 30) <= ici.time() < dt.time(19):
+        return None
+    jour = ici.date() + dt.timedelta(days=1 if ici.hour >= 19 else 0)
+    while jour.weekday() > 4:
+        jour += dt.timedelta(days=1)
+    return dt.datetime.combine(jour, dt.time(7, 30), PARIS).astimezone(UTC)
 
 
 def is_new(item, seen, today):
@@ -421,7 +447,7 @@ def checkout_link(plan, sub):
 
 
 # --------------------------------------------------------------------------- abonnés (Polar) et envoi (Resend)
-def polar_subscribers(token, today):
+def polar_subscribers(token):
     plan_of = {v: k for k, v in CFG["products"].items() if v}
     f = CFG["custom_fields"]
     subs, page = [], 1
@@ -439,24 +465,64 @@ def polar_subscribers(token, today):
             country = (cf.get(f["country"]) or "").upper()
             if not email or country not in COUNTRIES:
                 continue
-            subs.append(dict(email=email, plan=plan_of[pid], country=country, sector=cf.get(f["sector"]) or "all",
+            subs.append(dict(id=s["id"], email=email, plan=plan_of[pid], country=country, sector=cf.get(f["sector"]) or "all",
                              keywords=cf.get(f["keywords"]) or "", language=cf.get(f["language"]) or "",
-                             first=is_first(s.get("started_at") or s.get("created_at"), today)))
+                             since=s.get("started_at") or s.get("created_at") or ""))
         if page >= (d.get("pagination") or {}).get("max_page", 1):
             break
         page += 1
     return subs
 
 
-def resend_send(key, to, subject, html_body, text, att):
+def tournee(subs, items, etat, seen, maintenant, envoyer):
+    """Sert tous les abonnés une fois par semaine. Le robot passe plusieurs fois, parce que GitHub démarre en retard ou saute des passages :
+    la semaine déjà servie, seuls les abonnés inscrits depuis la dernière lecture reçoivent leur premier e-mail.
+    Met à jour etat et seen ; renvoie le nombre d'échecs (journal public : ni adresse, ni nombre d'abonnés)."""
+    depart = heure_d_envoi(maintenant)
+    jour = (depart or maintenant).astimezone(PARIS).date()
+    lundi = (jour - dt.timedelta(days=jour.weekday())).isoformat()
+    faite, lus, envoyes, rates = etat.get("lundi") == lundi, etat.get("abonnes_lus"), 0, 0
+    for sub in subs:
+        sub = dict(sub, first=sub["since"][:19] > lus if lus else is_first(sub["since"], jour))
+        if faite and not sub["first"]:
+            continue
+        try:
+            if envoyes >= CFG["daily_send_cap"]:
+                raise RuntimeError("plafond du jour atteint")
+            sujet, corps, texte, piece, _, _ = compose(sub, items, seen, jour)
+            envoyer(sub, sujet, corps, texte, piece, depart, lundi)
+            envoyes += 1
+        except Exception as e:  # noqa: BLE001
+            rates += 1
+            print(f"envoi en échec : {type(e).__name__} {getattr(e, 'code', '')}")
+    if not faite:  # ce qui paraît entre deux passages de la même semaine reste une nouveauté pour la suivante
+        for x in items:
+            seen.setdefault(x["key"], jour.isoformat())
+    etat.update(lundi=lundi, abonnes_lus=maintenant.astimezone(UTC).isoformat()[:19])
+    return rates
+
+
+def resend_send(key, to, subject, html_body, text, att, depart=None, cle=None):
+    """Envoi par Resend, tout de suite ou à l'heure « depart ». Deux demandes de même « cle » à moins de 24 h d'écart ne font qu'un e-mail."""
     payload = {"from": CFG["from"], "to": [to], "reply_to": CFG["reply_to"], "subject": subject, "html": html_body, "text": text,
                "headers": {"List-Unsubscribe": f"<{CFG['portal_url']}>"}}
     if att:
         payload["attachments"] = [{"filename": "second-chance.csv", "content": base64.b64encode(att).decode()}]
-    req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(payload).encode(), method="POST",
-                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r).get("id")
+    if depart:
+        payload["scheduled_at"] = depart.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    entetes = {"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": UA}
+    if cle:
+        entetes["Idempotency-Key"] = cle
+    for essai in (1, 2, 3):
+        req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(payload).encode(), method="POST", headers=entetes)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r).get("id")
+        except Exception as e:  # noqa: BLE001
+            refus = isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429
+            if refus or not cle or essai == 3:
+                raise
+            time.sleep(5 * essai)
 
 
 def main():
@@ -486,34 +552,27 @@ def main():
         key = os.environ.get("RESEND_API_KEY")
         if not key:
             raise SystemExit("RESEND_API_KEY missing")
-        print("sent", resend_send(key, a.test_to, "[TEST] " + subject, body, text, att))
+        # programmé dans deux minutes : le test passe par le même chemin que la tournée du dimanche
+        print("sent", resend_send(key, a.test_to, "[TEST] " + subject, body, text, att, dt.datetime.now(UTC) + dt.timedelta(minutes=2)))
         return
     key, token = os.environ.get("RESEND_API_KEY"), os.environ.get("POLAR_TOKEN")
     if not key or not token:
         print("RESEND_API_KEY or POLAR_TOKEN missing: nothing sent.")
         return
-    subs = polar_subscribers(token, today)
-    print(f"{len(subs)} active subscriber(s)")
+    subs, etat = polar_subscribers(token), load_envoi()
     pros = [s for s in subs if s["plan"] == "pro"]
     if pros:
         add_contacts([x for x in items if any(matches(x, s) for s in pros)], ted=ted.contacts, boamp=boamp.contacts)
-    sent = 0
-    for sub in subs:
-        if sent >= CFG["daily_send_cap"]:
-            print("daily cap reached: the rest will be sent next run")
-            break
-        subject, body, text, att, n, m = compose(sub, items, seen, today)
-        try:
-            resend_send(key, sub["email"], subject, body, text, att)
-            sent += 1
-            print(f"sent {sub['plan']} {sub['country']}/{sub['sector']}: {n} relaunched, {m} failed")
-        except Exception as e:  # noqa: BLE001
-            print(f"send failed for a subscriber: {e}")
+
+    def envoyer(sub, sujet, corps, texte, piece, depart, lundi):
+        resend_send(key, sub["email"], sujet, corps, texte, piece, depart, f"alerte-{lundi}-{sub['id']}")
         time.sleep(0.6)
-    for x in items:
-        seen.setdefault(x["key"], today.isoformat())
+    rates = tournee(subs, items, etat, seen, dt.datetime.now(UTC), envoyer)
     save_seen(seen, today)
-    print(f"{sent} email(s) sent")
+    save_envoi(etat)
+    if rates:
+        raise SystemExit("Au moins un envoi en échec.")
+    print("Terminé.")
 
 
 if __name__ == "__main__":
