@@ -184,7 +184,7 @@ import re as _re
 _OPEN_FIELDS = ["publication-number", "publication-date", "buyer-country", "buyer-name", "buyer-identifier",
                 "notice-title", "title-proc", "classification-cpv", "main-classification-proc",
                 "deadline-receipt-tender-date-lot", "estimated-value-proc", "estimated-value-cur-proc", "buyer-country-sub",
-                "buyer-email"]
+                "buyer-email", "procedure-identifier"]
 _FAILED_FIELDS = ["publication-number", "publication-date", "buyer-country", "buyer-identifier", "classification-cpv", "title-proc", "notice-title",
                   "BT-13713-LotResult", "BT-142-LotResult", "BT-144-LotResult", "BT-759-LotResult", "BT-760-LotResult"]
 _ECHECS = ["no-rece", "all-rej"]
@@ -246,7 +246,11 @@ def relaunched_calls(today, countries=None, cpv_prefixes=None, failed_lookback_d
         log(f"TED: {n_failed} failed procedures indexed for relaunch matching")
     q = (f"notice-type IN (cn-standard cn-social) AND deadline-receipt-tender-date-lot>={today:%Y%m%d} "
          f"AND publication-date>={since_open:%Y%m%d}{flt} SORT BY publication-number DESC")
+    rendus = set()  # dossiers déjà rendus : un avis corrigé est publié à côté de l'ancien, et la requête donne le plus récent d'abord
     for n in _iterate(q, _OPEN_FIELDS):
+        dossier = _first(n.get("procedure-identifier"))
+        if dossier in rendus:
+            continue
         pub = n["publication-date"][:10]
         tk = _tokens(_title_text(n))
         best = None
@@ -260,6 +264,8 @@ def relaunched_calls(today, countries=None, cpv_prefixes=None, failed_lookback_d
                         best = (j, fpub, fdate)
         if not best:
             continue
+        if dossier:
+            rendus.add(dossier)
         deadlines = sorted(d[:10] for d in (n.get("deadline-receipt-tender-date-lot") or []) if d[:10] >= f"{today:%Y-%m-%d}")
         pubnum = n["publication-number"]
         val = _num(_first(n.get("estimated-value-proc")))

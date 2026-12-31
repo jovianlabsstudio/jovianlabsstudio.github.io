@@ -26,6 +26,16 @@ class DateLimite(unittest.TestCase):
         with mock.patch.object(boamp, "_get", lambda p: dict(total_count=3, results=avis if not p["offset"] else [])):
             self.assertEqual([r["noticeId"] for r in boamp.relaunched_calls(dt.date(2026, 12, 24))], ["26-1"])
 
+    def test_une_seule_ligne_par_dossier_la_derniere_version(self):
+        """Un avis corrigé est republié : l'ancien reste « ouvert » avec sa date limite périmée (Menton, décembre 2026)."""
+        base = dict(objet="Assurances - relance du lot 2", donnees="{}", nomacheteur="Commune X")
+        avis = [dict(base, idweb="26-9", datelimitereponse="2027-01-21T12:00:00+00:00", contractfolderid="d1"),
+                dict(base, idweb="26-8", datelimitereponse="2027-01-22T12:00:00+00:00", contractfolderid="d2"),
+                dict(base, idweb="26-7", datelimitereponse="2027-01-04T12:00:00+00:00", contractfolderid="d1"),
+                dict(base, idweb="26-6", datelimitereponse="2027-01-05T12:00:00+00:00"), dict(base, idweb="26-5", datelimitereponse="2027-01-06T12:00:00+00:00")]
+        with mock.patch.object(boamp, "_get", lambda p: dict(total_count=5, results=avis if not p["offset"] else [])):
+            self.assertEqual([r["noticeId"] for r in boamp.relaunched_calls(dt.date(2026, 12, 24))], ["26-9", "26-8", "26-6", "26-5"])
+
 
 class Contact(unittest.TestCase):
     def test_eforms_premiere_adresse_de_service(self):

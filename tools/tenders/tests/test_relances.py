@@ -47,5 +47,26 @@ class Relances(unittest.TestCase):
         self.assertEqual((r["department"], r["contact"]), ("33", "marches@commune-x.fr"))
 
 
+class UneSeuleVersion(unittest.TestCase):
+    """Un avis corrigé est publié à côté de l'ancien, qui garde sa date limite périmée : seule la dernière version compte."""
+    def appels(self, *avis):
+        def faux(requete, champs, page_size=250):
+            L = list(avis) if "cn-standard" in requete else [echec("0")] if "BT-759-LotResult=0" in requete else []
+            return iter([{k: v for k, v in x.items() if k in champs} for x in L])
+        with mock.patch.object(ted, "_iterate", faux):
+            return [(r["noticeId"], r["deadline"]) for r in ted.relaunched_calls(dt.date(2026, 12, 24), ["FRA"])]
+
+    def test_la_version_corrigee_remplace_l_ancienne(self):
+        neuf = dict(OUVERT, **{"publication-number": "210-2026", "publication-date": "2026-12-22+01:00", "deadline-receipt-tender-date-lot": ["2027-02-01+01:00"], "procedure-identifier": "dossier-1"})
+        vieux = dict(OUVERT, **{"procedure-identifier": "dossier-1"})
+        self.assertEqual(self.appels(neuf, vieux), [("210-2026", "2027-02-01")])
+
+    def test_deux_dossiers_de_meme_titre_restent_deux_lignes(self):
+        self.assertEqual(len(self.appels(dict(OUVERT, **{"publication-number": "210-2026", "procedure-identifier": "dossier-2"}), dict(OUVERT, **{"procedure-identifier": "dossier-1"}))), 2)
+
+    def test_sans_numero_de_dossier_rien_n_est_ecarte(self):
+        self.assertEqual(len(self.appels(dict(OUVERT, **{"publication-number": "210-2026"}), OUVERT)), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -27,10 +27,10 @@ class ContactAcheteur(unittest.TestCase):
         self.assertIn("marches@commune-x.fr", corps)
         self.assertIn("Commune X (33)", corps)
 
-    def test_le_gratuit_annonce_le_nombre_sans_le_contact(self):
+    def test_le_gratuit_montre_l_echec_sans_le_contact(self):
         _, corps, texte, _, _, _ = courriel("free")
         self.assertNotIn("marches@commune-x.fr", corps + texte)
-        self.assertIn("1 procédure(s) infructueuse(s)", corps)
+        self.assertIn("Assurances de la commune", corps)
 
     def test_le_csv_a_les_deux_colonnes(self):
         piece = courriel("pro")[3].decode("utf-8-sig")
@@ -45,8 +45,60 @@ class LettresCollees(unittest.TestCase):
             self.assertTrue(alerts.matches(dict(ECHEC, title=titre), dict(country="FRA", sector="all", keywords=mot)), titre)
 
 
+def echecs(n):
+    return [dict(ECHEC, key=f"F|{i}", title=f"Marché {i}", published=f"2027-01-0{i}", lots=[f"Lot {i}a", f"Lot {i}b"]) for i in range(1, n + 1)]
+
+
+class Gratuit(unittest.TestCase):
+    """Le premier inscrit est un courtier à qui on avait promis les nouveaux lots restés sans offre : l'e-mail gratuit doit en montrer."""
+    SUB = dict(email="a@b.fr", plan="free", country="FRA", sector="assurance-finance", keywords="", language="fr")
+
+    def test_les_trois_echecs_les_plus_recents_puis_le_nombre_des_autres(self):
+        _, corps, texte, _, _, m = alerts.compose(self.SUB, echecs(5), {}, JOUR)
+        self.assertEqual(m, 5)
+        for contenu in (corps, texte):
+            self.assertEqual([i for i in range(1, 6) if f"Marché {i}" in contenu], [3, 4, 5])
+            self.assertIn("+ 2 autres procédures infructueuses", contenu)
+
+    def test_aucun_reste_aucune_phrase(self):
+        _, corps, texte, _, _, _ = alerts.compose(self.SUB, echecs(2), {}, JOUR)
+        self.assertNotIn("+ ", texte)
+        self.assertNotIn("+ 0", corps)
+
+    def test_les_cinq_relances_promises_restent(self):
+        rel = [dict(key=f"R|BOAMP|{i}", kind="relaunch", country="FRA", source="BOAMP", title=f"Relance {i}", buyer="Commune X", deadline=f"2027-02-0{i}", published="2027-01-02",
+                    sector="assurance-finance", url="u") for i in range(1, 8)]
+        corps = alerts.compose(self.SUB, rel + echecs(4), {}, JOUR)[1]
+        self.assertEqual([i for i in range(1, 8) if f"Relance {i}" in corps], [1, 2, 3, 4, 5])
+        self.assertEqual([i for i in range(1, 5) if f"Marché {i}" in corps], [2, 3, 4])
+        self.assertIn("+ 2 autres appels relancés et 1 procédure infructueuse", corps)
+
+
+class Lisible(unittest.TestCase):
+    def test_un_echec_dit_quels_lots(self):
+        for plan in ("free", "pro"):
+            corps, texte = courriel(plan)[1:3]
+            self.assertIn("Dommages aux biens", corps, plan)
+            self.assertIn("Dommages aux biens", texte, plan)
+
+    def test_pas_de_s_entre_parentheses_en_francais(self):
+        sujet, corps, texte, _, _, _ = courriel("free")
+        self.assertIn("0 appel relancé, 1 échec ", sujet)
+        self.assertNotIn("(s)", sujet + corps + texte)
+
+    def test_les_dates_s_ecrivent_comme_dans_le_pays(self):
+        self.assertEqual([alerts.fdate("2027-01-04", l) for l in ("fr", "es", "it", "de", "en")], ["04/01/2027", "04/01/2027", "04/01/2027", "04.01.2027", "4 Jan 2027"])
+        self.assertEqual(alerts.fdate(None, "fr"), "")
+        self.assertIn("02/01/2027", courriel("free")[1])
+
+    def test_l_avis_ted_s_ouvre_dans_la_langue_de_l_abonne(self):
+        corps, texte = courriel("free")[1:3]
+        self.assertIn("https://ted.europa.eu/fr/notice/-/detail/1-2027", corps)
+        self.assertNotIn("ted.europa.eu/en/", corps + texte)
+
+
 class PageDuSite(unittest.TestCase):
-    """L'offre gratuite ne liste pas les procédures infructueuses dans l'e-mail : elle mène à la page publique qui les montre."""
+    """L'offre gratuite ne liste que les échecs les plus récents : elle mène à la page publique qui les montre tous."""
 
     def test_page_du_pays_du_secteur_et_du_mot_cle(self):
         for sub, attendu in ((dict(country="FRA", sector="assurance-finance", keywords="Gironde"), "/tenders/france/assurance-finance/?q=Gironde"),

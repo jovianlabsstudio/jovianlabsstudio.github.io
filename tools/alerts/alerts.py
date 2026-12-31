@@ -15,6 +15,7 @@ import html
 import io
 import json
 import os
+import re
 import sys
 import time
 import unicodedata
@@ -25,7 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CFG = json.loads((HERE / "config.json").read_text())
 sys.path.insert(0, str(HERE.parent / "tenders"))
-from build import COUNTRIES, LOCAL, SECTOR_I18N, SECTORS, country_name  # noqa: E402
+from build import COUNTRIES, LOCAL, SECTOR_I18N, SECTORS, country_name, notice_url  # noqa: E402
 from tenderslib import boamp, ted  # noqa: E402
 
 UA = "jovianlabs-alerts/1.0"
@@ -137,6 +138,12 @@ T = {
 }
 
 
+# Offre gratuite, ce qui n'est pas montré dans l'e-mail : seulement des relances, ou seulement des échecs (les deux : « free_more »).
+RESTE = {"fr": ("+ {k} autre(s) appel(s) relancé(s) dans vos critères.", "+ {m} autre(s) procédure(s) infructueuse(s) dans vos critères."),
+         "en": ("+ {k} more relaunched call(s) for your criteria.", "+ {m} more failed procedure(s) for your criteria."),
+         "de": ("+ {k} weitere Neuausschreibung(en) für Ihre Kriterien.", "+ {m} weitere gescheiterte Verfahren für Ihre Kriterien."),
+         "es": ("+ {k} licitación(es) relanzada(s) más con sus criterios.", "+ {m} procedimiento(s) fallido(s) más con sus criterios."),
+         "it": ("+ altre {k} gara/e ripubblicata/e per i suoi criteri.", "+ altre {m} procedura/e fallita/e per i suoi criteri.")}
 SUR_LE_SITE = {"fr": "Les voir sur le site :", "en": "See them on the site:", "de": "Auf der Website ansehen:", "es": "Verlos en el sitio:", "it": "Vederle sul sito:"}
 
 
@@ -210,6 +217,36 @@ def plain(s):
 
 
 # --------------------------------------------------------------------------- rendu
+def accord(texte, lang):
+    """« 1 appel(s) relancé(s), 5 échec(s) » devient « 1 appel relancé, 5 échecs » : chaque (s) suit le nombre qui le précède."""
+    if lang not in ("fr", "en"):
+        return texte
+    n = [0]
+
+    def un(m):
+        if m[1]:
+            n[0] = int(m[1])
+            return m[1]
+        return "s" if (n[0] > 1 if lang == "fr" else n[0] != 1) else ""
+    return re.sub(r"(\d+)|\(s\)", un, texte)
+
+
+def fdate(d, lang):
+    if not d:
+        return ""
+    a, m, j = d[:10].split("-")
+    if lang == "en":
+        return f"{int(j)} {'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()[int(m) - 1]} {a}"
+    return (f"{j}.{m}.{a}" if lang == "de" else f"{j}/{m}/{a}")
+
+
+def quels_lots(x):
+    """Les lots restés sans offre, quand le titre ne les dit pas déjà."""
+    L = [l for l in dict.fromkeys(re.sub(r"\s+", " ", l).strip() for l in x.get("lots") or []) if l and plain(l) != plain(x.get("title") or "")]
+    reste = (x.get("n_lots") or 0) - len(x.get("lots") or [])
+    return "; ".join(l[:90] for l in L) + (f" (+{reste})" if L and reste > 0 else "")
+
+
 def esc(x):
     return html.escape(str(x if x is not None else ""))
 
@@ -248,7 +285,7 @@ def buyer_cell(x, contact=False):
     return esc((x.get("buyer") or "") + dep) + mail
 
 
-def table_rel(items, t, contact=False):
+def table_rel(items, t, lang, contact=False):
     rows = []
     for x in items:
         preuve = x.get("evidence")
@@ -256,20 +293,22 @@ def table_rel(items, t, contact=False):
             tag = t["again"] if preuve.rstrip(".") in (x.get("title") or "") else f"« {preuve} »"
         else:
             tag = t.get(x.get("confidence") or "medium", t["medium"])
-        rows.append(f"<tr><td style='{TD};white-space:nowrap'>{esc(x.get('deadline'))}</td><td style='{TD}'>{buyer_cell(x, contact)}</td>"
-                    f"<td style='{TD}'><a href='{esc(x.get('url'))}' style='color:#2a2e78'>{esc((x.get('title') or '')[:180])}</a>"
+        rows.append(f"<tr><td style='{TD};white-space:nowrap'>{fdate(x.get('deadline'), lang)}</td><td style='{TD}'>{buyer_cell(x, contact)}</td>"
+                    f"<td style='{TD}'><a href='{esc(notice_url(x.get('url'), lang))}' style='color:#2a2e78'>{esc((x.get('title') or '')[:180])}</a>"
                     f"<div style='font-size:12px;color:#c98f2c'>{esc(tag)}</div></td>"
                     f"<td style='{TD};white-space:nowrap'>{esc(money(x.get('value'), x.get('currency')))}</td></tr>")
     return (f"<table style='border-collapse:collapse;width:100%'><tr><th style='{TH}'>{t['deadline']}</th><th style='{TH}'>{t['buyer']}</th>"
             f"<th style='{TH}'>{t['proc']}</th><th style='{TH}'>{t['value']}</th></tr>{''.join(rows)}</table>")
 
 
-def table_fail(items, t, contact=False):
+def table_fail(items, t, lang, contact=False):
     rows = []
     for x in items:
         why = ", ".join(t.get(r.replace("-", "_"), r) for r in (x.get("reasons") or []))
-        rows.append(f"<tr><td style='{TD};white-space:nowrap'>{esc(x.get('published'))}</td><td style='{TD}'>{buyer_cell(x, contact)}</td>"
-                    f"<td style='{TD}'><a href='{esc(x.get('url'))}' style='color:#2a2e78'>{esc((x.get('title') or '')[:180])}</a></td>"
+        lots = quels_lots(x)
+        rows.append(f"<tr><td style='{TD};white-space:nowrap'>{fdate(x.get('published'), lang)}</td><td style='{TD}'>{buyer_cell(x, contact)}</td>"
+                    f"<td style='{TD}'><a href='{esc(notice_url(x.get('url'), lang))}' style='color:#2a2e78'>{esc((x.get('title') or '')[:180])}</a>"
+                    + (f"<div style='font-size:13px;color:#8a5f12'>{esc(lots)}</div>" if lots else "") + "</td>"
                     f"<td style='{TD}'>{esc(why)}</td></tr>")
     return (f"<table style='border-collapse:collapse;width:100%'><tr><th style='{TH}'>{t['published']}</th><th style='{TH}'>{t['buyer']}</th>"
             f"<th style='{TH}'>{t['proc']}</th><th style='{TH}'>{t['why']}</th></tr>{''.join(rows)}</table>")
@@ -305,22 +344,24 @@ def compose(sub, items, seen, today):
                   key=lambda x: x.get("deadline"))[:10]
     where = where_label(sub, lang)
     pro = sub.get("plan") == "pro"
-    subject = (t["subj"].format(n=len(rel), m=len(fail), where=where) if (rel or fail) else t["subj_none"].format(where=where))
+    subject = (accord(t["subj"].format(n=len(rel), m=len(fail), where="{where}"), lang) if (rel or fail) else t["subj_none"]).replace("{where}", where)
     parts = [f"<p style='font-size:15px'>{esc(t['hello'].format(where=where))}</p>"]
     if not rel and not fail:
         parts.append(f"<p style='color:#55566e'>{t['none']}</p>")
     shown_rel = rel if pro else rel[:CFG["free_top"]]
+    shown_fail = fail[:150] if pro else fail[:CFG["free_fail"]]
     if shown_rel:
-        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['rel']} ({len(rel)})</h3>" + table_rel(shown_rel, t, pro))
-    if pro and fail:
-        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['fail']} ({len(fail)})</h3>" + table_fail(fail[:150], t, True))
+        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['rel']} ({len(rel)})</h3>" + table_rel(shown_rel, t, lang, pro))
+    if shown_fail:
+        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['fail']} ({len(fail)})</h3>" + table_fail(shown_fail, t, lang, pro))
     if pro and soon:
-        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['soon']}</h3>" + table_rel(soon, t, True))
+        parts.append(f"<h3 style='font-size:16px;margin:22px 0 8px'>{t['soon']}</h3>" + table_rel(soon, t, lang, True))
+    more = ""
     if not pro:
-        more_rel = max(0, len(rel) - len(shown_rel))
-        if more_rel or fail:
-            parts.append(f"<p style='color:#55566e'>{esc(t['free_more'].format(k=more_rel, m=len(fail)))} "
-                         f"<a href='{esc(page_du_site(sub))}' style='color:#2a2e78'>{esc(SUR_LE_SITE[lang].rstrip(' :'))}</a></p>")
+        k, m = len(rel) - len(shown_rel), len(fail) - len(shown_fail)
+        more = accord((t["free_more"] if k and m else RESTE[lang][0] if k else RESTE[lang][1] if m else "").format(k=k, m=m), lang)
+        if rel or fail:
+            parts.append(f"<p style='color:#55566e'>{esc(more)} <a href='{esc(page_du_site(sub))}' style='color:#2a2e78'>{esc(SUR_LE_SITE[lang].rstrip(' :'))}</a></p>")
         link = checkout_link("pro", sub)
         if link:
             parts.append(f"<p><a href='{esc(link)}' style='display:inline-block;background:#c98f2c;color:#16173a;padding:9px 16px;"
@@ -334,14 +375,17 @@ def compose(sub, items, seen, today):
             f"Jovian Labs · <a href='{CFG['site']}/tenders/'>{CFG['site'].replace('https://', '')}</a></p>")
     body = (f"<div style='font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#16173a;max-width:760px;margin:0 auto'>"
             f"<p style='font-weight:700;font-size:16px;margin:0 0 12px'>Jovian Labs · Second chance</p>{''.join(parts)}{foot}</div>")
-    lines = [t["hello"].format(where=where), ""]
-    for x in shown_rel:
-        lines.append(f"- {x.get('deadline')} · {x.get('buyer')} · {(x.get('title') or '')[:120]} · {x.get('url')}")
-    if not pro and (fail or len(rel) > len(shown_rel)):
-        lines.append(f"{t['free_more'].format(k=len(rel) - len(shown_rel), m=len(fail))} {SUR_LE_SITE[lang]} {page_du_site(sub)}")
-    if pro:
-        for x in fail[:150]:
-            lines.append(f"- [{t['fail'][:12]}] {x.get('published')} · {x.get('buyer')} · {(x.get('title') or '')[:120]} · {x.get('url')}")
+    lines = [t["hello"].format(where=where)]
+    for titre, liste, jour in ((t["rel"], shown_rel, "deadline"), (t["fail"], shown_fail, "published")):
+        if liste:
+            lines += ["", titre]
+        for x in liste:
+            lots = quels_lots(x) if jour == "published" else ""
+            lines.append(f"- {fdate(x.get(jour), lang)} · {x.get('buyer')} · {(x.get('title') or '')[:120]}{f' ({lots})' if lots else ''} · {notice_url(x.get('url'), lang)}")
+    if not rel and not fail:
+        lines += ["", t["none"]]
+    if not pro and (rel or fail):
+        lines += ["", f"{more} {SUR_LE_SITE[lang]} {page_du_site(sub)}".strip()]
     lines += ["", t["why_get"], f"{t['manage']}: {CFG['portal_url']}", t["sources"]]
     att = csv_attachment(rel, fail) if (pro and (rel or fail)) else None
     return subject, body, "\n".join(lines), att, len(rel), len(fail)

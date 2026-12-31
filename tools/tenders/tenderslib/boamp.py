@@ -147,6 +147,7 @@ def relaunched_calls(today=None, cpv_prefixes=None, page_size=100, log=None):
     today = today or dt.date.today()
     where = (f'nature="APPEL_OFFRE" and datelimitereponse>="{today:%Y-%m-%d}" and (' + " or ".join(TERMS) + ")")
     offset = 0
+    rendus = set()  # dossiers déjà rendus : un avis corrigé est republié, l'ancien garde sa date limite périmée ; le plus récent vient d'abord
     while True:
         d = _get({"where": where, "limit": page_size, "offset": offset, "order_by": "dateparution desc"})
         if log and offset == 0:
@@ -155,6 +156,9 @@ def relaunched_calls(today=None, cpv_prefixes=None, page_size=100, log=None):
         for r in res:
             if (r.get("datelimitereponse") or "")[:10] > (today + dt.timedelta(days=365)).isoformat():  # coquille (année 2924) ou système ouvert plusieurs années
                 continue
+            dossier = r.get("contractfolderid")
+            if dossier and dossier in rendus:
+                continue
             preuve = preuve_relance(r.get("objet"), r.get("donnees"))
             if not preuve:  # le mot n'apparaît que dans une voie de recours ou une règle générale
                 continue
@@ -162,6 +166,7 @@ def relaunched_calls(today=None, cpv_prefixes=None, page_size=100, log=None):
             if cpv_prefixes and not (cpv and any(cpv.startswith(p) for p in cpv_prefixes)):
                 continue
             title = re.sub(r"\s+", " ", html.unescape(html.unescape(r.get("objet") or "")).replace("\xad", "")).strip()
+            rendus.add(dossier)
             yield dict(
                 source="BOAMP",
                 country="FRA",
